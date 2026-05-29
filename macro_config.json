@@ -1,0 +1,42 @@
+[
+    {
+        "macroName": "RCP:00 : Ping",
+        "macroData": "0100000001"
+    },
+    {
+        "macroName": "RCP:00 : Detect@BLE",
+        "macroData": "25010001000000"
+    },
+    {
+        "macroName": "RCP:00 : Detect@UART",
+        "macroData": "262625010001000000"
+    },
+    {
+        "macroName": "RCP:03 : Run Measure",
+        "macroData": "0103000002"
+    },
+    {
+        "macroName": "RCP:06 : Get DateTime",
+        "macroData": "0106000007"
+    },
+    {
+        "macroName": "RCP:20 : Run Sys Command (1=PowerOff)",
+        "macroData": "012001000121"
+    },
+    {
+        "macroName": "RCP:22 : Set RCP Mode",
+        "macroData": "012201000123"
+    },
+    {
+        "macroName": "RCP:22 : Set CLI Mode",
+        "macroData": "012201000022"
+    },
+    {
+        "macroName": "CLI: Run Measurement (&m)",
+        "macroData": "266D"
+    },
+    {
+        "macroName": "CLI: Run Measurement (&M)",
+        "macroData": "264D"
+    }
+]

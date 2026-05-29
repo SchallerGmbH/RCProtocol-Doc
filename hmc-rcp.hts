@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<HtermSequenceFile name="Hterm Sequence File" version="0.8.9">
+  <ItemList>
+    <SequenceItem name="RCP:00 : Run Ping">
+      <sequence value="h[01] h[00] h[00] h[00] h[01]"/>
+      <description></description>
+    </SequenceItem>
+    <SequenceItem name="RCP:00 : Ping Detect@BLE">
+      <sequence value="h[25] h[01] h[00] h[01] h[00] h[00] h[00]"/>
+      <description></description>
+    </SequenceItem>
+    <SequenceItem name="RCP:00 : Ping Detect@UART">
+      <sequence value="h[26] h[26] h[25] h[01] h[00] h[01] h[00] h[00] h[00]"/>
+      <description></description>
+    </SequenceItem>
+    <SequenceItem name="RCP:01 : Get Status">
+      <sequence value="h[01] h[01] h[00] h[00] h[00]"/>
+      <description></description>
+    </SequenceItem>
+    <SequenceItem name="RCP:03 : Run Measure">
+      <sequence value="h[01] h[03] h[00] h[00] h[02]"/>
+      <description></description>
+    </SequenceItem>
+    <SequenceItem name="RCP:04 : Get Language">
+      <sequence value="h[01] h[04] h[00] h[00] h[05]"/>
+      <description></description>
+    </SequenceItem>
+    <SequenceItem name="RCP:24 : Set Language English">
+      <sequence value="h[01] h[24] h[01] h[00] h[01] h[25]"/>
+      <description></description>
+    </SequenceItem>
+    <SequenceItem name="RCP:24 : Set Language German">
+      <sequence value="h[01] h[24] h[01] h[00] h[00] h[24]"/>
+      <description></description>
+    </SequenceItem>
+    <SequenceItem name="RCP:24 : Set Language Russisch">
+      <sequence value="h[01] h[24] h[01] h[00] h[09] h[2D]"/>
+      <description></description>
+    </SequenceItem>
+    <SequenceItem name="RCP:06 : Get DateTime">
+      <sequence value="h[01] h[06] h[00] h[00] h[07]"/>
+      <description></description>
+    </SequenceItem>
+    <SequenceItem name="RCP:26 : Set DateTime (Seconds)">
+      <sequence value="h[01] h[26] h[04] h[00] h[B0] h[18] h[AF] h[69] h[4D]"/>
+      <description></description>
+    </SequenceItem>
+    <SequenceItem name="RCP:26 : Set DateTime (String)">
+      <sequence value="h[01] h[26] h[11] h[00] h[32] h[35] h[2E] h[30] h[32] h[2E] h[30] h[31] h[20] h[30] h[39] h[3A] h[30] h[38] h[3A] h[30] h[37] h[15] h[01]"/>
+      <description>Set DateTime to 25.02.01 09:08:07</description>
+    </SequenceItem>
+    <SequenceItem name="RCP:0A : Get FnArray">
+      <sequence value="h[01] h[0A] h[00] h[00] h[0B]"/>
+      <description></description>
+    </SequenceItem>
+    <SequenceItem name="RCP:08 : Get FnName">
+      <sequence value="h[01] h[08] h[00] h[00] h[09]"/>
+      <description></description>
+    </SequenceItem>
+    <SequenceItem name="RCP:08 : Get FnName English">
+      <sequence value="h[01] h[08] h[01] h[00] h[01] h[09]"/>
+      <description></description>
+    </SequenceItem>
+    <SequenceItem name="RCP:08 : Get FnName France">
+      <sequence value="h[01] h[08] h[01] h[00] h[02] h[0A]"/>
+      <description></description>
+    </SequenceItem>
+    <SequenceItem name="RCP:20 : Run Sys Command (0=Reset)">
+      <sequence value="h[01] h[20] h[01] h[00] h[00] h[20]"/>
+      <description></description>
+    </SequenceItem>
+    <SequenceItem name="RCP:20 : Run Sys Command (1=PowerOff)">
+      <sequence value="h[01] h[20] h[01] h[00] h[01] h[21]"/>
+      <description></description>
+    </SequenceItem>
+    <SequenceItem name="RCP:20 : Run Sys Command (2=Set Contrast to 7)">
+      <sequence value="h[01] h[20] h[02] h[00] h[02] h[07] h[26]"/>
+      <description></description>
+    </SequenceItem>
+    <SequenceItem name="RCP:20 : Run Sys Command (2=Set Contrast to 15)">
+      <sequence value="h[01] h[20] h[02] h[00] h[02] h[0F] h[2E]"/>
+      <description></description>
+    </SequenceItem>
+    <SequenceItem name="RCP:20 : Run Sys Command (3=Adjust)">
+      <sequence value="h[01] h[20] h[01] h[00] h[03] h[23]"/>
+      <description></description>
+    </SequenceItem>
+    <SequenceItem name="RCP:20 : Run Sys Command (4=ExitList)">
+      <sequence value="h[01] h[20] h[01] h[00] h[04] h[24]"/>
+      <description></description>
+    </SequenceItem>
+    <SequenceItem name="RCP:28 : Set Fn : 20">
+      <sequence value="h[01] h[28] h[01] h[00] h[14] h[3C]"/>
+      <description></description>
+    </SequenceItem>
+    <SequenceItem name="RCP:28 : Set Fn : 35">
+      <sequence value="h[01] h[28] h[01] h[00] h[23] h[0B]"/>
+      <description>FLH_TEST Prüfblock</description>
+    </SequenceItem>
+    <SequenceItem name="RCP:09 : Get SnName">
+      <sequence value="h[01] h[09] h[00] h[00] h[08]"/>
+      <description></description>
+    </SequenceItem>
+    <SequenceItem name="RCP:09 : Get SnName English">
+      <sequence value="h[01] h[09] h[01] h[00] h[01] h[08]"/>
+      <description></description>
+    </SequenceItem>
+    <SequenceItem name="RCP:08 : Get SnName France">
+      <sequence value="h[01] h[09] h[01] h[00] h[02] h[0B]"/>
+      <description></description>
+    </SequenceItem>
+    <SequenceItem name="RCP:0C : Get DeviceInfo">
+      <sequence value="h[01] h[0C] h[00] h[00] h[0D]"/>
+      <description></description>
+    </SequenceItem>
+    <SequenceItem name="RCP:0C : Get DeviceInfo SubCmd (4=Get States)">
+      <sequence value="h[01] h[0C] h[01] h[00] h[04] h[08]"/>
+      <description></description>
+    </SequenceItem>
+    <SequenceItem name="RCP:0D : Get LstIdxArr (all)">
+      <sequence value="h[01] h[0D] h[00] h[00] h[0C]"/>
+      <description></description>
+    </SequenceItem>
+    <SequenceItem name="RCP:0D : Get LstIdxArr (10)">
+      <sequence value="h[01] h[0D] h[01] h[00] h[0A] h[06] h[01]"/>
+      <description>Index 10 : Language FLH_TEST</description>
+    </SequenceItem>
+    <SequenceItem name="RCP:2D : Set LstIdxArr (10) - Set Language to RU">
+      <sequence value="h[01] h[2D] h[02] h[00] h[0A] h[09] h[2D]"/>
+      <description>Index 10 : Language FLH_TEST
+Set Language to RU</description>
+    </SequenceItem>
+    <SequenceItem name="RCP:2D : Set LstIdxArr (08) - Set Farenheit to Grad">
+      <sequence value="h[01] h[2D] h[02] h[00] h[08] h[00] h[26]"/>
+      <description>Index 8 : FLH_TEST</description>
+    </SequenceItem>
+    <SequenceItem name="RCP:2D : Set LstIdxArr (08) - Set Grad to Farenheit">
+      <sequence value="h[01] h[2D] h[02] h[00] h[08] h[01] h[27]"/>
+      <description>Index 8 : FLH_TEST</description>
+    </SequenceItem>
+    <SequenceItem name="RCP:0D : Get Vars (all)">
+      <sequence value="h[01] h[0E] h[00] h[00] h[0F]"/>
+      <description></description>
+    </SequenceItem>
+    <SequenceItem name="RCP:0D : Get Vars (1)">
+      <sequence value="h[01] h[0E] h[01] h[00] h[01] h[0F]"/>
+      <description></description>
+    </SequenceItem>
+    <SequenceItem name="RCP:22 : Set CMD Mode (0)">
+      <sequence value="h[01] h[22] h[00] h[00] h[23]"/>
+      <description></description>
+    </SequenceItem>
+    <SequenceItem name="RCP:22 : Set RCP Mode">
+      <sequence value="h[01] h[22] h[01] h[00] h[01] h[23]"/>
+      <description>01 22 01 00 01 23 </description>
+    </SequenceItem>
+    <SequenceItem name="RCP:22 : Set CLI Mode">
+      <sequence value="h[01] h[22] h[01] h[00] h[00] h[22]"/>
+      <description></description>
+    </SequenceItem>
+    <SequenceItem name="CLI: Run Measurement (&amp;m)">
+      <sequence value="a[&amp;m]"/>
+      <description></description>
+    </SequenceItem>
+    <SequenceItem name="CLI: Run Measurement (&amp;M)">
+      <sequence value="a[&amp;M]"/>
+      <description>Measure with Function Name</description>
+    </SequenceItem>
+    <SequenceItem name="CLI: Run Info (&amp;%%)">
+      <sequence value="a[&amp;%%]"/>
+      <description></description>
+    </SequenceItem>
+    <SequenceItem name="Bluetooth : CMD_GETSTATE_CNF">
+      <sequence value="h[02] h[41] h[02] h[00] h[01] h[01] h[41]"/>
+      <description></description>
+    </SequenceItem>
+  </ItemList>
+</HtermSequenceFile>
