@@ -1,2 +1,2 @@
 # RCProtocol-Doc
-Protokol documentation of the HMC RCP Protocol
+The Protocol documentation of the HMC RCP Protocol -> [Documentation](./RCP-Protocol.md)
