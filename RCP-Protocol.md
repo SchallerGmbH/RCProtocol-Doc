@@ -1,22 +1,23 @@
 # RCP Protocol (Command Interface) 
 
-**Version : 0.1** - !!! draft !!!
+**Version : 0.1** - ⚠️ 🚧 draft  
 
 **Date : 09.06.2026**
 
-## History
+## History 📜
 
 | Version | Notes                         | Date       |
 |---------|-------------------------------|------------|
-|  0.1    | first release - draft         | 09.06.2026 |
+|  0.1    | first release - ⚠️ 🚧 draft  | 09.06.2026 |
 
-## Requirements
-- fast + efficient
+## Requirements ⫶☰
+- fast 🚀
+- efficient 👌
 - checksum
-- binary format
-- supports bluetooth wuespp (Proteus III)
+- binary format 0️⃣1️⃣0️⃣1️⃣
+- supports bluetooth 🛜 wuespp (Proteus III)
 
-## Supported Commands
+## Supported Commands ✅>_
 - ✅ get device information
 - ✅ switch between old and new protocol
 - ✅ get calibration curves
@@ -24,14 +25,14 @@
 - ✅ execute adjust (offset ?)
 - ✅ get actual measured values (display)
 - ✅ send after action (auto-send / "Online Senden") - replacement for Log
-- ✅ get and set date + time (seconds since 1970 : [unixtimestamp](https://www.unixtimestamp.com))
+- ✅ get and set date + time (seconds since 1970 : [see unixtimestamp](https://www.unixtimestamp.com))
 - ✅ get and set date + time by string (formating as with "&d" command "yy.mm.dd HH:MM:SS")
 - ✅ get and set display menu language
 - ✅ get battery / accumulator charge condition in 25% steps
 - ✅ remote Power Up - works on Uart only
 - ✅ remote Power Down - works on Uart only
 
-## Future Commands
+## Future Commands 🔮>_
 - ❌ starting of measurement (i.e. BMA)
 - ❌ get last measured values - Logs
 - ❌ clear last measured and stored values - Logs
@@ -40,7 +41,6 @@
 - ❌ enable / disable auto-send function 
 - ❌ framecounter for bigger messages
   
-
 ## 1 General
 
 There are four differerent message groups.
@@ -68,8 +68,7 @@ There are four differerent message groups.
 | ..._REQ  |  ```00```   |  Request data  / trigger actions        |
 | ..._CNF  |  ```40```   |  Conformation                           |
 | ..._IND  |  ```80```   |  Indication / Response data             |
-| ..._CNF  |  ```C0```   |  Error                                  |
-
+| ..._ERR  |  ```C0```   |  Error                                  |
 
 ## 1.1 Abbreviations
 
@@ -158,13 +157,13 @@ The 2-char language code ISO639-1 is used for identifying the language. The lang
 
 ### 1.6.1 Language code Array
 
-example of an array with 10 lanugages looks like this
+- example of an array with 10 lanugages looks like this
 ```
 deenfritesptczpl??ru
 ```
 applies to most devices 
 
-## 1.7 Time/Date formats in protocols
+## 1.7 Time/Date formats in protocols 🕒📅
 
 ### 1.7.1 Unix Timestamp (unsigned 32 bit LE)
 
@@ -180,7 +179,29 @@ used format string : ```"dd.mm.yy HH:MM:SS"``` with CLI-Command ```"&M"``` or RC
 
 <br>
 
-# 2 RCP Commands
+# 2 RCP Commands >_
+
+**Command Overview Table** :
+| CMD (hex) | Command Name           | Description                                |  Chapter
+|-----------|------------------------|--------------------------------------------|-----------
+| ```00```  | PING                   | connection test or protocol detection      | [2.1](#21-rcp-ping_req-00-hex--fast-connection-test-or-protocol-detection)
+| ```01```  | GET_STATUS             | no function implemented yet                | [2.2](#22-rcp-get_status_req-01-hex--only-responses---no-function-implemented-yet)
+| ```20```  | SYSCMD                 | System command with sub-commands           | [2.3](#23-rcp-syscmd_req-20-hex--system-command-with-sub-commands)
+| ```22```  | SET_CMDMODE            | set device command-mode                    | [2.4](#24-rcp-set_cmdmode-22-hex--set-device-command-mode)
+| ```03```  | GET_MEASUREMENT        | get device measurement extended string     | [2.5](#25-rcp-get_measurement-03-hex--get-device-measurement-extended-string)
+| ```04```  | GET_LANGUAGE           | get device languages                       | [2.6](#26-rcp-get_language-04-hex--get-device-language-array--device-language)
+| ```24```  | SET_LANGUAGE           | set device language                        | [2.7](#27-rcp-set_language-24-hex--set-device-device-language)
+| ```06```  | GET_DATETIME           | get date+time as unix-timestamp and string | [2.8](#28-rcp-get_datetime-06-hex--get-date--time-as-unix-timestamp-and-string)
+| ```26```  | SET_DATETIME           | set date+time as unix-timestamp or string  | [2.9](#29-rcp-set_datetime-26-hex--set-date--time-via-unix-timestamp-or-string)
+| ```08```  | GET_FNNAME             | get device calibration curve               | [2.10](#210-rcp-get_fnname-08-hex--get-device-calibration-curve-nroffnfncidx-and-string)
+| ```28```  | SET_FN                 | set device calibration curve by index      | [2.11](#211-rcp-ping-short---fast-connection-test-without-serial-number)
+| ```09```  | GET_SNNAME             |  Get device sensor name                    | [2.12](#212-rcp-get_snname-09-hex--get-device-sensor-name-string--nrofsensfncidx-and-string)
+| ```0A```  | GET_FNARRAY            | get array of avaliable functions           | [2.13](#213-rcp-get_fnarray-0a-hex--get-device-function-array-of-avaliable-functions)
+| ```0B```  | GET_SNARRAY             | get array of avaliable sensors            | [2.14](#214-rcp-get_snarray-0b-hex--get-device-sensors-array-of-avaliable-sensors)
+| ```0C```  | GET_DEVICEINFO          | get device info structure                 | [2.15](#215-rcp-get_deviceinfo-0c-hex--get-device-info-structure)
+| ```0D```  | GET_LSTIDX              | get m2h-parameters/settings               | [2.16](#216-get_lstidx-0d-hex--get-lstidxlstidxarr-m2h-parameterssettings-sorted-in-plstidx)
+| ```2D```  | SET_LSTIDX              | set m2h-parameters/settings               | [2.17](#217-set_lstidx-2d-hex--set-lstidxlstidxarr-m2h-parameterssettings-sorted-in-plstidx)
+| ```0E```  | GET_VARS                | get m2h-variables or array                | [2.18](#218-get_vars-0e-hex--get-m2h-variable-var-or-the-whole-var-array-via-sorted-pvars)
 
 ## 2.1 RCP PING_REQ ```00``` (hex) : fast connection test or protocol detection
 
@@ -229,7 +250,7 @@ used format string : ```"dd.mm.yy HH:MM:SS"``` with CLI-Command ```"&M"``` or RC
 14:45:12.579 <- 01 80 11 00 68 75 6D 69 6D 65 74 65 72 20 20 20 33 31 39 34 09 C4
                 [PING_IND ] h  u  m  i  m  e  t  e  r           3  1  9  4    [CS]
 ```
-Example without detection:
+- example without detection:
 ```
 14:45:12.242 -> 26 25 25
                 &  %  %
@@ -273,7 +294,7 @@ xx:xx:xx.xxx -> no response from hmc !
 
 ## 2.2 RCP GET_STATUS_REQ ```01``` (hex) : only responses - no function implemented yet
 
--   example with payloadsize=0:
+### 2.2.1 example with payloadsize=0:
 ```
 16:56:09.973 -> 01 01 00 00 00
                 [RCP_START + GET_STATUS_REQ + payloadsize + CS]
@@ -302,8 +323,9 @@ xx:xx:xx.xxx -> no response from hmc !
 ```
 
 ### 2.3.2 RcpSubSysCmdPowerOff ```01``` (hex) : Power off HMC (same as pressing power-button)
-!!! Note : only avaliable for devices with Sleepmode
--   working example - device with Sleepmode:
+⚠️ only avaliable for devices with Sleepmode
+
+#### 2.3.2.1 working example - device with Sleepmode:
 ```
 15:53:29.270 -> 01 20 01 00 01 21
                 [RCP_START + SYSCMD_REQ + payloadsize + RcpSubSysCmdPowerOff+ CS]
@@ -314,7 +336,8 @@ xx:xx:xx.xxx -> no response from hmc !
 15:53:29.609 <- 01 A0 01 00 01 A1
                 [RCP_START + SYSCMD_IND + payloadsize + RcpSubSysCmdPowerOff + CS]
 ```
--   not working example - device without Sleepmode:
+
+#### 2.3.2.2 not working example - device without Sleepmode:
 ```
 15:53:29.270 -> 01 20 01 00 01 21
                 [RCP_START + SYSCMD_REQ + payloadsize + RcpSubSysCmdPowerOff + CS]
@@ -325,7 +348,8 @@ xx:xx:xx.xxx -> no response from hmc !
 
 ### 2.3.3 RcpSubSysCmdContrast ```02``` (hex) : set display contrast of HMC
 value range contrast is 0-30 (15=default)
--   example set contrast to 7:
+
+#### 2.3.3.1 example set contrast to 7:
 ```
 16:05:08.133 -> 01 20 02 00 02 07 26
                 [RCP_START + SYSCMD_REQ + payloadsize + RcpSubSysCmdContrast + Value(=7) + CS]
@@ -337,7 +361,7 @@ value range contrast is 0-30 (15=default)
                 [RCP_START + SYSCMD_IND + payloadsize + RcpSubSysCmdContrast + CS]
 
 ```
--   example set contrast to 15:
+#### 2.3.3.2 example set contrast to 15:
 ```
 16:05:08.133 -> 01 20 02 00 02 0F 2E
                 [RCP_START + SYSCMD_REQ + payloadsize + RcpSubSysCmdContrast + Value(=15) + CS]
@@ -350,9 +374,11 @@ value range contrast is 0-30 (15=default)
 ```
 
 ### 2.3.4 RcpSubSysCmdAdjust ```03``` (hex) : run adjust on HMC
-!!! Note : only avaliable on devices with adjust menu<br>
+⚠️ only avaliable on devices with adjust menu  
+
 The timeout value varies on device but mostly it is 320 * 50 ms (~ 16 seconds)
--   example with timeout + error:
+
+#### 2.3.4.1 example with timeout + error:
 ```
 16:13:17.674 -> 01 20 01 00 03 23
                 [RCP_START + SYSCMD_REQ + payloadsize + RcpSubSysCmdAdjust + CS]
@@ -363,7 +389,7 @@ The timeout value varies on device but mostly it is 320 * 50 ms (~ 16 seconds)
 16:13:34.018 <- 01 E0 01 00 03 E3
                 [RCP_START + SYSCMD_ERR + payloadsize + RcpSubSysCmdAdjust + CS]
 ```
--   example with no error:
+#### 2.3.4.2 example with no error:
 ```
 16:13:17.674 -> 01 20 01 00 03 23
                 [RCP_START + SYSCMD_REQ + payloadsize + RcpSubSysCmdAdjust + CS]
@@ -371,10 +397,13 @@ The timeout value varies on device but mostly it is 320 * 50 ms (~ 16 seconds)
 16:13:17.978 <- 01 60 03 00 03 01 40 20
                 [RCP_START + SYSCMD_CNF + payloadsize + RcpSubSysCmdAdjust + Timeout + CS]
 
-16:13:19.034 <- 01 A0 01 00 03A3 
+16:13:19.034 <- 01 A0 01 00 03 A3 
                 [RCP_START + SYSCMD_IND + payloadsize + RcpSubSysCmdAdjust + CS]
 ```
-### 2.3.5 RcpSubSysCmdExitList ```04``` (hex) : exit from lists or adjust menues
+### 2.3.5 RcpSubSysCmdExitList ```04``` (hex)
+- exit from lists or adjust menues
+
+#### 2.3.5.1 example
 ```
 16:25:53.033 -> 01 20 01 00 04 24
                 [RCP_START + SYSCMD_REQ + payloadsize + RcpSubSysCmdExitList + CS]
@@ -386,7 +415,7 @@ The timeout value varies on device but mostly it is 320 * 50 ms (~ 16 seconds)
                 [RCP_START + SYSCMD_IND + payloadsize + RcpSubSysCmdExitList + CS]
 ```
 
-### 2.3.6 all other RcSubSys-commands [0x05-0xff] : no respond from HMC
+### 2.3.6 all other RcSubSys-commands ```05-ff``` (hex) : no respond from HMC
 
 ## 2.4 RCP SET_CMDMODE ```22``` (hex) : Set device command-mode
 
@@ -403,7 +432,8 @@ The timeout value varies on device but mostly it is 320 * 50 ms (~ 16 seconds)
 ```
 
 ### 2.4.2 example : set to RCP mode - mostly you have to send the command two times<br>
-!!! Note that this command is only accepted / processed in main-menu like all other 'CLI'-commands
+⚠️ this command is only accepted / processed in main-menu like all other 'CLI'-commands
+
 ```
 08:59:26.973 -> 01 22 01 00 01 23
                 [RCP_START + SET_CMDMODE_REQ + payloadsize + CS]
@@ -782,7 +812,7 @@ optional get string in selected language by 1st payload byte
     | **end  RCP payload part**        |
     | ```BC```                         | RCP checksum                      | [see](#13-rcp-checksum)
     
--   example set function to value out of range causes error message
+### 2.11.2 example set function to value out of range causes error message
 ```
     ...
 ```
@@ -852,9 +882,9 @@ optional get string in selected language by 1st payload byte and 2nd byte as cus
     | **end  RCP payload part**        |
     | ```B1```                         | RCP checksum                      | [see](#13-rcp-checksum)
 
--   example get different sensor in given language
+### 2.12.3 example get different sensor in given language
 ```
-       
+...
 ```
 
 ## 2.13 RCP GET_FNARRAY ```0A``` (hex) : Get device function array of avaliable functions 
@@ -891,7 +921,6 @@ where in the response message the 1st byte contains NrOfFn, 2nd byte - active Fn
 ## 2.14 RCP GET_SNARRAY ```0B``` (hex) : Get device sensors array of avaliable sensors
 
 ### 2.14.1 example get sensor array in active language
-
 ```
 15:29:28.065 -> 01 0B 00 00 0A
                 [RCP_START + GET_SNARRAY_REQ + payloadsize + CS]
@@ -968,7 +997,7 @@ where in the response message the 1st byte contains NrOfFn, 2nd byte - active Fn
     | ```00```                         | 1 byte dUserLevel                    | = 0                                       |
     | ```00```                         | 1 byte IsAdmin                       | = 0  : Admin level (0, 1 or 2)            |
     | ```07```                         | 1 byte BTStatus                      | = 7  : [see](#15-btstatus)                |
-    | ```64```                         | 1 byte Battery level in percent      | = 100 % : range 0-100%                     |
+    | ```64```                         | 1 byte Battery level in percent      | = 100 % : range 0-100%                    |
     | ```C9 51```                      | 2 byte / int16 LE Battery Level      | = 20937 / 4096 = 5.112 V                  |
     | ```1E```                         | 1 byte max display contrast          | = 30                                      |
     | ```0F```                         | 1 byte display contrast              | = 15 : range 0-max display contrast       |
@@ -978,7 +1007,7 @@ where in the response message the 1st byte contains NrOfFn, 2nd byte - active Fn
 ## 2.16 GET_LSTIDX ```0D``` (hex) : Get LstIdx/LstIdxArr (m2h-parameters/settings) sorted in pLstIdx
 !!! subcommands by 1st byte are in development
 
-### 2.16.1 example : to be documented later
+### 2.16.1 example : ⏳to be documented later
 ```
     [RCP_START + GET_LSTIDX_REQ + payloadsize + CS]
     [RCP_START + GET_LSTIDX_CNF + payloadsize + CS]
@@ -988,7 +1017,7 @@ where in the response message the 1st byte contains NrOfFn, 2nd byte - active Fn
 ## 2.17 SET_LSTIDX ```2D``` (hex) : set LstIdx/LstIdxArr (m2h-parameters/settings) sorted in pLstIdx
 the 1st byte contains the index and 2nd byte contains the value
 
-### 2.17.1 example : to be documented later
+### 2.17.1 example : ⏳to be documented later
 ```
     [RCP_START + SET_LSTIDX_REQ + payloadsize + CS]
     [RCP_START + SET_LSTIDX_CNF + payloadsize + CS]
@@ -997,7 +1026,7 @@ the 1st byte contains the index and 2nd byte contains the value
 ## 2.18 GET_VARS ```0E``` (hex) : Get m2h-variable Var or the whole Var-Array via sorted pVars
 or only a single value if payload-size = 1
 
-### 2.18.1 example : to be documented later
+### 2.18.1 example : ⏳to be documented later
 ```
     [RCP_START + GET_VARS_REQ + payloadsize + CS]
     [RCP_START + GET_VARS_CNF + payloadsize + CS]
@@ -1011,12 +1040,12 @@ It is ASCII based and also uses some control caracters like:
 
 | abbreviation | description       | hexadecimal |
 |--------------|-------------------|-------------|
-|   \<SOH>     | Start of Heading  |    0x01     |
-|   \<STX>     | Start of Text     |    0x02     |
-|   \<ENQ>     | Enquiry           |    0x05     |
-|   <\t>       | Tabulator         |    0x09     |
-|   <\n>       | Line Feed         |    0x0A     |
-|   <\r>       | Carriage Return   |    0x0D     |
+|   \<SOH>     | Start of Heading  | ```0x01```  |
+|   \<STX>     | Start of Text     | ```0x02```  |
+|   \<ENQ>     | Enquiry           | ```0x05```  |
+|   <\t>       | Tabulator         | ```0x09```  |
+|   <\n>       | Line Feed         | ```0x0A```  |
+|   <\r>       | Carriage Return   | ```0x0D```  |
 
 Command responds are normally introduced by a Tag-marker that is followed by
 a value. The messages are generally secured by a checksum.  
@@ -1113,10 +1142,10 @@ xx:xx:xx.xxx : no response from hmc !
 <!-- TOC -->
 
 - [RCP Protocol Command Interface](#rcp-protocol-command-interface)
-    - [History](#history)
-    - [Requirements](#2requirements)
-    - [Supported Commands](#supported-commands)
-    - [Future Commands](#future-commands)
+    - [History](#history-)
+    - [Requirements](#requirements-)
+    - [Supported Commands ✅>_](#supported-commands-_)
+    - [Future Commands 🔮>_](#future-commands-_)
     - [1. General](#1-general)
         - [1.1 Abbreviations](#11-abbreviations)
         - [1.2 RCP Structure](#12-rcp-structure)
@@ -1125,67 +1154,78 @@ xx:xx:xx.xxx : no response from hmc !
         - [1.5 BTStatus](#15-btstatus)
         - [1.6 Language codes](#16-language-codes)
             - [1.6.1 Language code Array](#161-language-code-array)
-        - [1.7 Time/Date formats in protocols](#17-timedate-formats-in-protocols)
+        - [1.7 Time/Date formats in protocols](#17-timedate-formats-in-protocols-)
         - [1.7.1 Unix Timestamp unsigned 32 bit LE](#171-unix-timestamp-unsigned-32-bit-le)
         - [1.7.2 short Timestamp string](#172-short-timestamp-string)
-    - [2. RCP Commands](#2-rcp-commands)
+    - [2. RCP Commands >_](#2-rcp-commands-_)
         - [2.1 RCP PING_REQ 00 hex : fast connection test or protocol detection](#21-rcp-ping_req-00-hex--fast-connection-test-or-protocol-detection)
             - [2.1.1 RCP Protocol ping short - fast connection test without serial number](#211-rcp-ping-short---fast-connection-test-without-serial-number)
             - [2.1.2 RCP Protocol ping long - detection with serial number Ping + '%' / Ping + '&&%'](#212-rcp-ping-long---detection-with-serial-number-ping----ping--)
         - [2.2 RCP GET_STATUS_REQ 01 hex : only responses - no function implemented yet](#22-rcp-get_status_req-01-hex--only-responses---no-function-implemented-yet)
-        - [2.3 RCP SYSCMD_REQ 20 hex : System command with sub-commands](#23-rcp-syscmd_req-20-hex--system-command-with-sub-commands)
-        - [2.3.1 RcpSubSysCmdReset 00 hex : Hard Reset of HMC via watchdog](#231-rcpsubsyscmdreset-00-hex--hard-reset-of-hmc-via-watchdog)
-            - [2.3.1.1 example:](#2311-example)
-        - [2.3.2 RcpSubSysCmdPowerOff 01 hex : Power off HMC same as pressing power-button](#232-rcpsubsyscmdpoweroff-01-hex--power-off-hmc-same-as-pressing-power-button)
-        - [2.3.3 RcpSubSysCmdContrast 02 hex : set display contrast of HMC](#233-rcpsubsyscmdcontrast-02-hex--set-display-contrast-of-hmc)
-        - [2.3.4 RcpSubSysCmdAdjust 03 hex : run adjust on HMC](#234-rcpsubsyscmdadjust-03-hex--run-adjust-on-hmc)
-        - [2.3.5 RcpSubSysCmdExitList 04 hex : exit from lists or adjust menues](#235-rcpsubsyscmdexitlist-04-hex--exit-from-lists-or-adjust-menues)
-        - [2.3.6 all other RcSubSys-commands [0x05-0xff] : no respond from HMC](#236-all-other-rcsubsys-commands-0x05-0xff--no-respond-from-hmc)
-    - [2.4 RCP SET_CMDMODE 22 hex : Set device command-mode](#24-rcp-set_cmdmode-22-hex--set-device-command-mode)
-        - [2.4.1 example : set to CLI mode](#241-example--set-to-cli-mode)
-        - [2.4.2 example : set to RCP mode - mostly you have to send the command two times](#242-example--set-to-rcp-mode---mostly-you-have-to-send-the-command-two-times)
-    - [2.5. RCP GET_MEASUREMENT 03 hex : Get device measurement extended string](#25-rcp-get_measurement-03-hex--get-device-measurement-extended-string)
-        - [2.5.1 example with payloadsize=0 @ AMP500_M6  = device with LOG_SERIENNR Startstring : "SN: "  :](#251-example-with-payloadsize0--amp500_m6---device-with-log_seriennr-startstring--sn---)
-        - [2.5.2 example with payloadsize=0 @ FS3 Device :](#252-example-with-payloadsize0--fs3-device-)
-    - [2.6 RCP GET_LANGUAGE 04 hex : Get device language array + device language](#26-rcp-get_language-04-hex--get-device-language-array--device-language)
-        - [2.6.1 example with payloadsize=0 on FS3 Device :](#261-example-with-payloadsize0-on-fs3-device-)
-    - [2.7 RCP SET_LANGUAGE 24 hex : Set device device language](#27-rcp-set_language-24-hex--set-device-device-language)
-        - [2.7.1 example](#271-example)
-    - [2.8 RCP GET_DATETIME 06 hex : Get date + time as unix-timestamp and string](#28-rcp-get_datetime-06-hex--get-date--time-as-unix-timestamp-and-string)
-        - [2.8.1 example](#281-example)
-    - [2.9 RCP SET_DATETIME 26 hex : Set date + time via unix-timestamp or string](#9-rcp-set_datetime-26-hex--set-date--time-via-unix-timestamp-or-string)
-        - [2.9.1 example by unix-timestamp](#291-example-by-unix-timestamp)
-        - [2.9.2 example by date + time string](#292-example-by-date--time-string)
-    - [2.10 RCP GET_FNNAME 08 hex : Get device calibration curve: NrOfFn,FncIdx and string](#210-rcp-get_fnname-08-hex--get-device-calibration-curve-nroffnfncidx-and-string)
-        - [2.10.1 example get active calibration curve in active language](#2101-example-get-active-calibration-curve-in-active-language)
-        - [2.10.2 example get active calibration curve in given language](#2102-example-get-active-calibration-curve-in-given-language)
-        - [2.10.3 example get different calibration curve in given language](#2103-example-get-different-calibration-curve-in-given-language)
-    - [2.11 RCP SET_FN [0x28]: Set device calibration curve by index =1st payload byte](#211-rcp-set_fn-0x28-set-device-calibration-curve-by-index-1st-payload-byte)
-        - [2.11.1 example set calibration curve index to ...](#2111-example-set-calibration-curve-index-to-)
-    - [12. RCP GET_SNNAME 09 hex : Get device sensor name string : NrOfSens,FncIdx and string](#212-rcp-get_snname-09-hex--get-device-sensor-name-string--nrofsensfncidx-and-string)
-        - [12.1. example get actual sensor in active language](#2121-example-get-actual-sensor-in-active-language)
-        - [12.2. example get actual sensor in given language](#2122-example-get-actual-sensor-in-given-language)
-    - [2.13 RCP GET_FNARRAY 0A hex : Get device function array of avaliable functions](#213-rcp-get_fnarray-0a-hex--get-device-function-array-of-avaliable-functions)
-        - [2.13.1 example](#2131-example)
-    - [214. RCP GET_SNARRAY 0B hex : Get device sensors array of avaliable sensors](#214-rcp-get_snarray-0b-hex--get-device-sensors-array-of-avaliable-sensors)
-        - [2.14.1 example get sensor array in active language](#2141-example-get-sensor-array-in-active-language)
-        - [2.14.2 example get sensor array in given language](#2142-example-get-sensor-array-in-given-language)
-    - [2.15 RCP GET_DEVICEINFO 0C hex : Get device info structure](#215-rcp-get_deviceinfo-0c-hex--get-device-info-structure)
-        - [2.15.1 example](#2151-example)
-    - [2.16 GET_LSTIDX 0D hex : Get LstIdx/LstIdxArr m2h-parameters/settings sorted in pLstIdx](#216-get_lstidx-0d-hex--get-lstidxlstidxarr-m2h-parameterssettings-sorted-in-plstidx)
-        - [2.16.1 example : to be documented later](#2161-example--to-be-documented-later)
-    - [2.17 SET_LSTIDX 2D hex : set LstIdx/LstIdxArr m2h-parameters/settings sorted in pLstIdx](#217-set_lstidx-2d-hex--set-lstidxlstidxarr-m2h-parameterssettings-sorted-in-plstidx)
-        - [2.17.1 example : to be documented later](#2171-example--to-be-documented-later)
-    - [2.18 GET_VARS 0E hex : Get m2h-variable Var or the whole Var-Array via sorted pVars](#218-get_vars-0e-hex--get-m2h-variable-var-or-the-whole-var-array-via-sorted-pvars)
-        - [2.18.1 example : to be documented later](#2181-example--to-be-documented-later)
-- [3 CLI Protocol (means Command Line Interface)](#3-cli-protocol-means-command-line-interface)
-    - [2.1 CLI checksum calculation](#31-cli-checksum-calculation)
-    - [3.2 CLI Ping short '&' without Serialnumber](#32-cli-ping-short--without-serialnumber)
-        - [3.2.1 example : hmc2 in CLI-Mode @ Bluetooth and UART](#321-example--hmc2-in-cli-mode--bluetooth-and-uart)
-    - [3.3 CLI Command Measure short '&m'](#33-cli-command-measure-short-m)
-        - [3.3.1 example @ AMP500_M6  = device with LOG_SERIENNR Startstring : "SN: "](#331-example--amp500_m6---device-with-log_seriennr-startstring--sn--)
-    - [3.4 CLI Command Measure long '&M'](#34-cli-command-measure-long-m)
-        - [34.1. example @ AMP500_M6  = device with LOG_SERIENNR Startstring : "SN: "](#341-example--amp500_m6---device-with-log_seriennr-startstring--sn--)
-- [4 Table of Contents](#4-table-of-contents)
+            - [2.2.1 example get different sensor in given language](#221-example-with-payloadsize0)
+        - [2.3 RCP SYSCMD_REQ 20 hex : System command with sub-commands]
+        (#23-rcp-syscmd_req-20-hex--system-command-with-sub-commands)
+            - [2.3.1 RcpSubSysCmdReset 00 hex : Hard Reset of HMC via watchdog](#231-rcpsubsyscmdreset-00-hex--hard-reset-of-hmc-via-watchdog)
+                - [2.3.1.1 example:](#2311-example)
+            - [2.3.2 RcpSubSysCmdPowerOff 01 hex : Power off HMC same as pressing power-button](#232-rcpsubsyscmdpoweroff-01-hex--power-off-hmc-same-as-pressing-power-button)
+                - [2.3.2.1 working example - device with Sleepmode:](#2321-working-example---device-with-sleepmode)
+                - [2.3.2.2 not working example - device without Sleepmode](#2322-not-working-example---device-without-sleepmode)
+            - [2.3.3 RcpSubSysCmdContrast 02 hex : set display contrast of HMC](#233-rcpsubsyscmdcontrast-02-hex--set-display-contrast-of-hmc)
+                - [2.3.3.1 example set contrast to 7:](#2331-example-set-contrast-to-7)
+                - [2.3.3.2 example set contrast to 17:](#2332-example-set-contrast-to-15)
+            - [2.3.4 RcpSubSysCmdAdjust 03 hex : run adjust on HMC](#234-rcpsubsyscmdadjust-03-hex--run-adjust-on-hmc)
+                - [2.3.4.1 example with timeout + error:](#2341-example-with-timeout--error)
+                - [2.3.4.2 example with no error:](#2342-example-with-no-error)
+            - [2.3.5 RcpSubSysCmdExitList 04 hex : exit from lists or adjust menues](#235-rcpsubsyscmdexitlist-04-hex)
+                - [2.3.5.1 example](#2351-example)
+            - [2.3.6 all other RcSubSys-commands [0x05-0xff] : no respond from HMC](#236-all-other-rcsubsys-commands-05-ff-hex--no-respond-from-hmc)
+        - [2.4 RCP SET_CMDMODE 22 hex : Set device command-mode](#24-rcp-set_cmdmode-22-hex--set-device-command-mode)
+            - [2.4.1 example : set to CLI mode](#241-example--set-to-cli-mode)
+            - [2.4.2 example : set to RCP mode - mostly you have to send the command two times](#242-example--set-to-rcp-mode---mostly-you-have-to-send-the-command-two-times)
+        - [2.5 RCP GET_MEASUREMENT 03 hex : Get device measurement extended string](#25-rcp-get_measurement-03-hex--get-device-measurement-extended-string)
+            - [2.5.1 example with payloadsize=0 @ AMP500_M6  = device with LOG_SERIENNR Startstring : "SN: "  :](#251-example-with-payloadsize0--amp500_m6---device-with-log_seriennr-startstring--sn---)
+            - [2.5.2 example with payloadsize=0 @ FS3 Device :](#252-example-with-payloadsize0--fs3-device-)
+        - [2.6 RCP GET_LANGUAGE 04 hex : Get device language array + device language](#26-rcp-get_language-04-hex--get-device-language-array--device-language)
+            - [2.6.1 example with payloadsize=0 on FS3 Device :](#261-example-with-payloadsize0-on-fs3-device-)
+        - [2.7 RCP SET_LANGUAGE 24 hex : Set device device language](#27-rcp-set_language-24-hex--set-device-device-language)
+            - [2.7.1 example](#271-example)
+        - [2.8 RCP GET_DATETIME 06 hex : Get date + time as unix-timestamp and string](#28-rcp-get_datetime-06-hex--get-date--time-as-unix-timestamp-and-string)
+            - [2.8.1 example](#281-example)
+        - [2.9 RCP SET_DATETIME 26 hex : Set date + time via unix-timestamp or string](#9-rcp-set_datetime-26-hex--set-date--time-via-unix-timestamp-or-string)
+            - [2.9.1 example by unix-timestamp](#291-example-by-unix-timestamp)
+            - [2.9.2 example by date + time string](#292-example-by-date--time-string)
+        - [2.10 RCP GET_FNNAME 08 hex : Get device calibration curve: NrOfFn,FncIdx and string](#210-rcp-get_fnname-08-hex--get-device-calibration-curve-nroffnfncidx-and-string)
+            - [2.10.1 example get active calibration curve in active language](#2101-example-get-active-calibration-curve-in-active-language)
+            - [2.10.2 example get active calibration curve in given language](#2102-example-get-active-calibration-curve-in-given-language)
+            - [2.10.3 example get different calibration curve in given language](#2103-example-get-different-calibration-curve-in-given-language)
+        - [2.11 RCP SET_FN [0x28]: Set device calibration curve by index =1st payload byte](#211-rcp-set_fn-0x28-set-device-calibration-curve-by-index-1st-payload-byte)
+            - [2.11.1 example set calibration curve index to ...](#2111-example-set-calibration-curve-index-to-)
+            - [2.11.2 example set function to value out of range ...](#2112-example-set-function-to-value-out-of-range-causes-error-message)
+        - [2.12 RCP GET_SNNAME 09 hex : Get device sensor name string : NrOfSens,FncIdx and string](#212-rcp-get_snname-09-hex--get-device-sensor-name-string--nrofsensfncidx-and-string)
+            - [2.12.1 example get actual sensor in active language](#2121-example-get-actual-sensor-in-active-language)
+            - [2.12.2 example get actual sensor in given language](#2122-example-get-actual-sensor-in-given-language)
+            - [2.12.3 example get different sensor in given language](#2123-example-get-different-sensor-in-given-language)
+        - [2.13 RCP GET_FNARRAY 0A hex : Get device function array of avaliable functions](#213-rcp-get_fnarray-0a-hex--get-device-function-array-of-avaliable-functions)
+            - [2.13.1 example](#2131-example)
+        - [2.14. RCP GET_SNARRAY 0B hex : Get device sensors array of avaliable sensors](#214-rcp-get_snarray-0b-hex--get-device-sensors-array-of-avaliable-sensors)
+            - [2.14.1 example get sensor array in active language](#2141-example-get-sensor-array-in-active-language)
+            - [2.14.2 example get sensor array in given language](#2142-example-get-sensor-array-in-given-language)
+        - [2.15 RCP GET_DEVICEINFO 0C hex : Get device info structure](#215-rcp-get_deviceinfo-0c-hex--get-device-info-structure)
+            - [2.15.1 example](#2151-example)
+        - [2.16 GET_LSTIDX 0D hex : Get LstIdx/LstIdxArr m2h-parameters/settings sorted in pLstIdx](#216-get_lstidx-0d-hex--get-lstidxlstidxarr-m2h-parameterssettings-sorted-in-plstidx)
+            - [2.16.1 example : to be documented later](#2161-example--to-be-documented-later)
+        - [2.17 SET_LSTIDX 2D hex : set LstIdx/LstIdxArr m2h-parameters/settings sorted in pLstIdx](#217-set_lstidx-2d-hex--set-lstidxlstidxarr-m2h-parameterssettings-sorted-in-plstidx)
+            - [2.17.1 example : to be documented later](#2171-example--to-be-documented-later)
+        - [2.18 GET_VARS 0E hex : Get m2h-variable Var or the whole Var-Array via sorted pVars](#218-get_vars-0e-hex--get-m2h-variable-var-or-the-whole-var-array-via-sorted-pvars)
+            - [2.18.1 example : to be documented later](#2181-example--to-be-documented-later)
+    - [3 CLI Protocol (means Command Line Interface)](#3-cli-protocol-means-command-line-interface)
+        - [2.1 CLI checksum calculation](#31-cli-checksum-calculation)
+        - [3.2 CLI Ping short '&' without Serialnumber](#32-cli-ping-short--without-serialnumber)
+            - [3.2.1 example : hmc2 in CLI-Mode @ Bluetooth and UART](#321-example--hmc2-in-cli-mode--bluetooth-and-uart)
+        - [3.3 CLI Command Measure short '&m'](#33-cli-command-measure-short-m)
+            - [3.3.1 example @ AMP500_M6  = device with LOG_SERIENNR Startstring : "SN: "](#331-example--amp500_m6---device-with-log_seriennr-startstring--sn--)
+        - [3.4 CLI Command Measure long '&M'](#34-cli-command-measure-long-m)
+            - [34.1. example @ AMP500_M6  = device with LOG_SERIENNR Startstring : "SN: "](#341-example--amp500_m6---device-with-log_seriennr-startstring--sn--)
+    - [4 Table of Contents](#4-table-of-contents)
 
 <!-- /TOC -->
