@@ -2,7 +2,7 @@
 
 The released "WE Bluetooth LE Terminal" Apps can be downloaded from the App stores of Apple and Google.
 
-The Web App is available here : https://wurthelektronik.github.io/WE-Bluetooth-LE-Terminal/
+The Web App is available here : [wurthelektronik.github.io/WE-Bluetooth-LE-Terminal](https://wurthelektronik.github.io/WE-Bluetooth-LE-Terminal/)
 
 ⚠️ If a device is already connected via bluetooth, it cannot be found via bluetooth search, because the BLE-Module stops sending advertising packets 
 

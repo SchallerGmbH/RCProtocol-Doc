@@ -167,7 +167,7 @@ applies to most devices
 
 ### 1.7.1 Unix Timestamp (unsigned 32 bit LE)
 
-A unix timestamp converter can be found on https://www.unixtimestamp.com/
+A unix timestamp converter can be found on [www.unixtimestamp.com](https://www.unixtimestamp.com/)
 
 ### 1.7.2 short Timestamp string 
 

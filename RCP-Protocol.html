@@ -1,0 +1,3202 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>RCP-Protocol.html</title>
+  <meta http-equiv="Content-type" content="text/html;charset=UTF-8">
+
+  <style>
+    /* https://github.com/microsoft/vscode/blob/master/extensions/markdown-language-features/media/markdown.css */
+    /*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+    body {
+      font-family: var(--vscode-markdown-font-family, -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif);
+      font-size: var(--vscode-markdown-font-size, 14px);
+      padding: 0 26px;
+      line-height: var(--vscode-markdown-line-height, 22px);
+      word-wrap: break-word;
+    }
+
+    #code-csp-warning {
+      position: fixed;
+      top: 0;
+      right: 0;
+      color: white;
+      margin: 16px;
+      text-align: center;
+      font-size: 12px;
+      font-family: sans-serif;
+      background-color: #444444;
+      cursor: pointer;
+      padding: 6px;
+      box-shadow: 1px 1px 1px rgba(0, 0, 0, .25);
+    }
+
+    #code-csp-warning:hover {
+      text-decoration: none;
+      background-color: #007acc;
+      box-shadow: 2px 2px 2px rgba(0, 0, 0, .25);
+    }
+
+    body.scrollBeyondLastLine {
+      margin-bottom: calc(100vh - 22px);
+    }
+
+    body.showEditorSelection .code-line {
+      position: relative;
+    }
+
+    body.showEditorSelection .code-active-line:before,
+    body.showEditorSelection .code-line:hover:before {
+      content: "";
+      display: block;
+      position: absolute;
+      top: 0;
+      left: -12px;
+      height: 100%;
+    }
+
+    body.showEditorSelection li.code-active-line:before,
+    body.showEditorSelection li.code-line:hover:before {
+      left: -30px;
+    }
+
+    .vscode-light.showEditorSelection .code-active-line:before {
+      border-left: 3px solid rgba(0, 0, 0, 0.15);
+    }
+
+    .vscode-light.showEditorSelection .code-line:hover:before {
+      border-left: 3px solid rgba(0, 0, 0, 0.40);
+    }
+
+    .vscode-light.showEditorSelection .code-line .code-line:hover:before {
+      border-left: none;
+    }
+
+    .vscode-dark.showEditorSelection .code-active-line:before {
+      border-left: 3px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .vscode-dark.showEditorSelection .code-line:hover:before {
+      border-left: 3px solid rgba(255, 255, 255, 0.60);
+    }
+
+    .vscode-dark.showEditorSelection .code-line .code-line:hover:before {
+      border-left: none;
+    }
+
+    .vscode-high-contrast.showEditorSelection .code-active-line:before {
+      border-left: 3px solid rgba(255, 160, 0, 0.7);
+    }
+
+    .vscode-high-contrast.showEditorSelection .code-line:hover:before {
+      border-left: 3px solid rgba(255, 160, 0, 1);
+    }
+
+    .vscode-high-contrast.showEditorSelection .code-line .code-line:hover:before {
+      border-left: none;
+    }
+
+    img {
+      max-width: 100%;
+      max-height: 100%;
+    }
+
+    a {
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    a:focus,
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: 1px solid -webkit-focus-ring-color;
+      outline-offset: -1px;
+    }
+
+    hr {
+      border: 0;
+      height: 2px;
+      border-bottom: 2px solid;
+    }
+
+    h1 {
+      padding-bottom: 0.3em;
+      line-height: 1.2;
+      border-bottom-width: 1px;
+      border-bottom-style: solid;
+    }
+
+    h1,
+    h2,
+    h3 {
+      font-weight: normal;
+    }
+
+    table {
+      border-collapse: collapse;
+    }
+
+    table>thead>tr>th {
+      text-align: left;
+      border-bottom: 1px solid;
+    }
+
+    table>thead>tr>th,
+    table>thead>tr>td,
+    table>tbody>tr>th,
+    table>tbody>tr>td {
+      padding: 5px 10px;
+    }
+
+    table>tbody>tr+tr>td {
+      border-top: 1px solid;
+    }
+
+    blockquote {
+      margin: 0 7px 0 5px;
+      padding: 0 16px 0 10px;
+      border-left-width: 5px;
+      border-left-style: solid;
+    }
+
+    code {
+      font-family: Menlo, Monaco, Consolas, "Droid Sans Mono", "Courier New", monospace, "Droid Sans Fallback";
+      font-size: 1em;
+      line-height: 1.357em;
+    }
+
+    body.wordWrap pre {
+      white-space: pre-wrap;
+    }
+
+    pre:not(.hljs),
+    pre.hljs code>div {
+      padding: 16px;
+      border-radius: 3px;
+      overflow: auto;
+    }
+
+    pre code {
+      color: var(--vscode-editor-foreground);
+      tab-size: 4;
+    }
+
+    /** Theming */
+
+    .vscode-light pre {
+      background-color: rgba(220, 220, 220, 0.4);
+    }
+
+    .vscode-dark pre {
+      background-color: rgba(10, 10, 10, 0.4);
+    }
+
+    .vscode-high-contrast pre {
+      background-color: rgb(0, 0, 0);
+    }
+
+    .vscode-high-contrast h1 {
+      border-color: rgb(0, 0, 0);
+    }
+
+    .vscode-light table>thead>tr>th {
+      border-color: rgba(0, 0, 0, 0.69);
+    }
+
+    .vscode-dark table>thead>tr>th {
+      border-color: rgba(255, 255, 255, 0.69);
+    }
+
+    .vscode-light h1,
+    .vscode-light hr,
+    .vscode-light table>tbody>tr+tr>td {
+      border-color: rgba(0, 0, 0, 0.18);
+    }
+
+    .vscode-dark h1,
+    .vscode-dark hr,
+    .vscode-dark table>tbody>tr+tr>td {
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+  </style>
+
+  <style>
+    /* Tomorrow Theme */
+    /* http://jmblog.github.com/color-themes-for-google-code-highlightjs */
+    /* Original theme - https://github.com/chriskempson/tomorrow-theme */
+
+    /* Tomorrow Comment */
+    .hljs-comment,
+    .hljs-quote {
+      color: #8e908c;
+    }
+
+    /* Tomorrow Red */
+    .hljs-variable,
+    .hljs-template-variable,
+    .hljs-tag,
+    .hljs-name,
+    .hljs-selector-id,
+    .hljs-selector-class,
+    .hljs-regexp,
+    .hljs-deletion {
+      color: #c82829;
+    }
+
+    /* Tomorrow Orange */
+    .hljs-number,
+    .hljs-built_in,
+    .hljs-builtin-name,
+    .hljs-literal,
+    .hljs-type,
+    .hljs-params,
+    .hljs-meta,
+    .hljs-link {
+      color: #f5871f;
+    }
+
+    /* Tomorrow Yellow */
+    .hljs-attribute {
+      color: #eab700;
+    }
+
+    /* Tomorrow Green */
+    .hljs-string,
+    .hljs-symbol,
+    .hljs-bullet,
+    .hljs-addition {
+      color: #718c00;
+    }
+
+    /* Tomorrow Blue */
+    .hljs-title,
+    .hljs-section {
+      color: #4271ae;
+    }
+
+    /* Tomorrow Purple */
+    .hljs-keyword,
+    .hljs-selector-tag {
+      color: #8959a8;
+    }
+
+    .hljs {
+      display: block;
+      overflow-x: auto;
+      color: #4d4d4c;
+      padding: 0.5em;
+    }
+
+    .hljs-emphasis {
+      font-style: italic;
+    }
+
+    .hljs-strong {
+      font-weight: bold;
+    }
+  </style>
+
+  <style>
+    /*
+ * Markdown PDF CSS
+ */
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif, "Meiryo";
+      padding: 0 12px;
+    }
+
+    pre {
+      background-color: #f8f8f8;
+      border: 1px solid #cccccc;
+      border-radius: 3px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+    }
+
+    pre:not(.hljs) {
+      padding: 23px;
+      line-height: 19px;
+    }
+
+    blockquote {
+      background: rgba(127, 127, 127, 0.1);
+      border-color: rgba(0, 122, 204, 0.5);
+    }
+
+    .emoji {
+      height: 1.4em;
+    }
+
+    code {
+      font-size: 14px;
+      line-height: 19px;
+    }
+
+    /* for inline code */
+    :not(pre):not(.hljs)>code {
+      color: #C9AE75;
+      /* Change the old color so it seems less like an error */
+      font-size: inherit;
+    }
+
+    /* Page Break : use <div class="page"/> or <div class="page"></div> to insert page break
+-------------------------------------------------------- */
+    .page {
+      page-break-after: always;
+    }
+  </style>
+
+  <script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+</head>
+
+<body>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: document.body.classList.contains('vscode-dark') || document.body.classList.contains('vscode-high-contrast')
+        ? 'dark'
+        : 'default'
+    });
+  </script>
+  <h1 id="rcp-protocol-command-interface">RCP Protocol (Command Interface)</h1>
+  <p><strong>Version : 0.1</strong> - ⚠️ 🚧 draft</p>
+  <p><strong>Date : 09.06.2026</strong></p>
+  <h2 id="history-">History 📜</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Version</th>
+        <th>Notes</th>
+        <th>Date</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>0.1</td>
+        <td>first release - ⚠️ 🚧 draft</td>
+        <td>09.06.2026</td>
+      </tr>
+    </tbody>
+  </table>
+  <h2 id="requirements-">Requirements ⫶☰</h2>
+  <ul>
+    <li>fast 🚀</li>
+    <li>efficient 👌</li>
+    <li>checksum</li>
+    <li>binary format 0️⃣1️⃣0️⃣1️⃣</li>
+    <li>supports bluetooth 🛜 wuespp (Proteus III)</li>
+  </ul>
+  <h2 id="supported-commands-_">Supported Commands ✅&gt;_</h2>
+  <ul>
+    <li>✅ get device information</li>
+    <li>✅ switch between old and new protocol</li>
+    <li>✅ get calibration curves</li>
+    <li>✅ selection of calibration curves</li>
+    <li>✅ execute adjust (offset ?)</li>
+    <li>✅ get actual measured values (display)</li>
+    <li>✅ send after action (auto-send / &quot;Online Senden&quot;) - replacement for Log</li>
+    <li>✅ get and set date + time (seconds since 1970 : <a href="https://www.unixtimestamp.com">see unixtimestamp</a>)
+    </li>
+    <li>✅ get and set date + time by string (formating as with &quot;&amp;d&quot; command &quot;yy.mm.dd HH:MM:SS&quot;)
+    </li>
+    <li>✅ get and set display menu language</li>
+    <li>✅ get battery / accumulator charge condition in 25% steps</li>
+    <li>✅ remote Power Up - works on Uart only</li>
+    <li>✅ remote Power Down - works on Uart only</li>
+  </ul>
+  <h2 id="future-commands-_">Future Commands 🔮&gt;_</h2>
+  <ul>
+    <li>❌ starting of measurement (i.e. BMA)</li>
+    <li>❌ get last measured values - Logs</li>
+    <li>❌ clear last measured and stored values - Logs</li>
+    <li>❌ clear all measured and stored values - Logs</li>
+    <li>❌ lock / unklock keys for display menu</li>
+    <li>❌ enable / disable auto-send function</li>
+    <li>❌ framecounter for bigger messages</li>
+  </ul>
+  <h2 id="1-general">1 General</h2>
+  <p>There are four differerent message groups.</p>
+  <ul>
+    <li>
+      <p>Requeset</p>
+      <ul>
+        <li>does request data</li>
+        <li>or triggers an action (i.e. powerdown, reset ...)</li>
+      </ul>
+    </li>
+    <li>
+      <p>Conformation</p>
+      <ul>
+        <li>instantly feedback, that the request has been recognized</li>
+      </ul>
+    </li>
+    <li>
+      <p>Indication or response</p>
+      <ul>
+        <li>acknowledge for executing the triggered action</li>
+        <li>indication of device triggered event (not implemented now)</li>
+        <li>responding requested data</li>
+      </ul>
+    </li>
+    <li>
+      <p>Error</p>
+      <ul>
+        <li>responding on request with erroneous format or data</li>
+        <li>responding on actions that failed</li>
+      </ul>
+    </li>
+  </ul>
+  <p><strong>The message group is stored in the 2 most significant bits in the command byte</strong></p>
+  <table>
+    <thead>
+      <tr>
+        <th>Postfix</th>
+        <th>value (hex)</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>..._REQ</td>
+        <td><code>00</code></td>
+        <td>Request data / trigger actions</td>
+      </tr>
+      <tr>
+        <td>..._CNF</td>
+        <td><code>40</code></td>
+        <td>Conformation</td>
+      </tr>
+      <tr>
+        <td>..._IND</td>
+        <td><code>80</code></td>
+        <td>Indication / Response data</td>
+      </tr>
+      <tr>
+        <td>..._ERR</td>
+        <td><code>C0</code></td>
+        <td>Error</td>
+      </tr>
+    </tbody>
+  </table>
+  <h2 id="11-abbreviations">1.1 Abbreviations</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Abbreviation</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>BT</td>
+        <td>bluetooth</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td>CS</td>
+        <td>checksum</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td>ZT</td>
+        <td>zero termination of string</td>
+        <td>= HEX <code>00</code> or <code>&quot;\0&quot;</code></td>
+      </tr>
+      <tr>
+        <td>CR</td>
+        <td>carriage return</td>
+        <td>= HEX <code>0D</code> or <code>&quot;\r&quot;</code></td>
+      </tr>
+      <tr>
+        <td>LF</td>
+        <td>line feed</td>
+        <td>= HEX <code>0A</code> or <code>&quot;\n&quot;</code></td>
+      </tr>
+      <tr>
+        <td>TAB</td>
+        <td>tabulator</td>
+        <td>= HEX <code>09</code> or <code>&quot;\t&quot;</code></td>
+      </tr>
+      <tr>
+        <td>EOL</td>
+        <td>end of line</td>
+        <td>= HEX <code>0D 0A</code> of <code>&quot;\r\n&quot;</code></td>
+      </tr>
+      <tr>
+        <td>LE</td>
+        <td>little endian</td>
+        <td></td>
+      </tr>
+      <tr>
+        <td>CLI</td>
+        <td>command line interface</td>
+        <td>classic hmc protocol</td>
+      </tr>
+      <tr>
+        <td>RCP</td>
+        <td>remote control protocol</td>
+        <td>new hmc protocol described in this doc</td>
+      </tr>
+      <tr>
+        <td>RCP_START</td>
+        <td>startbyte</td>
+        <td>start/header byte for rcp (allways 0x01)</td>
+      </tr>
+      <tr>
+        <td><br></td>
+        <td></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <h2 id="12-rcp-structure">1.2 RCP Structure</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Start signal</th>
+        <th>Command</th>
+        <th>Length</th>
+        <th>Payload</th>
+        <th>Checksum</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>0x01</td>
+        <td>1 byte</td>
+        <td>2 Bytes (LSB first )</td>
+        <td>Length Bytes</td>
+        <td>1 Byte</td>
+      </tr>
+    </tbody>
+  </table>
+  <ul>
+    <li>1 byte start/header byte : RCP_START = 0x01 (to not collide with WESPP)</li>
+    <li>1 byte command (upper 2 bits for message type)</li>
+    <li>2 byte length, 16 bit lsb first</li>
+    <li>n bytes payload, variable length - depends on command</li>
+    <li>1 bytes checksum (xor, startvalue=0)</li>
+  </ul>
+  <h2 id="13-rcp-checksum">1.3 RCP Checksum</h2>
+  <p>For calculating the RCP Checksum XOR all data from RCP_START to last payload byte with startvalue = 0
+    is calculated (xor, startvalue=0)</p>
+  <ul>
+    <li>example: 0x01 ^ command ^ length ^ payload = Checksum<br>
+      <code>01 20 02 00 02 07 26</code> : 00 ^ 01 ^ 20 ^ 02 ^ 00 ^ 02 ^ 07 = 26
+    </li>
+  </ul>
+  <h2 id="14-one-byte-mcu-signature">1.4 one byte MCU signature</h2>
+  <p>This byte represents the cpu derivat of a hmc device (hmc status-menue)</p>
+  <table>
+    <thead>
+      <tr>
+        <th>char</th>
+        <th>Signature16 (hex)</th>
+        <th>MCU derivat</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>'G'</td>
+        <td><code>97 52</code></td>
+        <td>ATxmega128C3</td>
+      </tr>
+      <tr>
+        <td>'H'</td>
+        <td><code>97 48</code></td>
+        <td>ATxmega128D3</td>
+      </tr>
+      <tr>
+        <td>'I'</td>
+        <td><code>97 51</code></td>
+        <td>ATxmega192C3</td>
+      </tr>
+      <tr>
+        <td>'J'</td>
+        <td><code>97 49</code></td>
+        <td>ATxmega192D3</td>
+      </tr>
+      <tr>
+        <td>'K'</td>
+        <td><code>98 46</code></td>
+        <td>ATxmega256C3</td>
+      </tr>
+      <tr>
+        <td>'L'</td>
+        <td><code>98 44</code></td>
+        <td>ATxmega256D3</td>
+      </tr>
+      <tr>
+        <td>'M'</td>
+        <td><code>98 45</code></td>
+        <td>ATxmega384C3</td>
+      </tr>
+      <tr>
+        <td>'N'</td>
+        <td><code>98 47</code></td>
+        <td>ATxmega384D3</td>
+      </tr>
+      <tr>
+        <td>'1'</td>
+        <td><code>95 02</code></td>
+        <td>ATmega32</td>
+      </tr>
+      <tr>
+        <td>'2'</td>
+        <td><code>96 02</code></td>
+        <td>ATmega64</td>
+      </tr>
+      <tr>
+        <td>'9'</td>
+        <td><code>96 09</code></td>
+        <td>ATmega644</td>
+      </tr>
+      <tr>
+        <td>'A'</td>
+        <td><code>96 0a</code></td>
+        <td>ATmega644P</td>
+      </tr>
+    </tbody>
+  </table>
+  <ul>
+    <li>example status menu hmc2 with AMxmega256C3 :<br>
+      <code>&gt;ID:54C1D657-K</code>
+    </li>
+  </ul>
+  <h2 id="15-btstatus">1.5 BTStatus</h2>
+  <p>... is a byte that represents the status of the bluetooth module</p>
+  <table>
+    <thead>
+      <tr>
+        <th>bit</th>
+        <th>meaning</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>0</td>
+        <td>bluetooth connected</td>
+        <td>0 = disconnected, 1 = connected</td>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td>modul presence</td>
+        <td>0 = absent, 1 = present</td>
+      </tr>
+      <tr>
+        <td>2..3</td>
+        <td>uart number</td>
+        <td>0 or 1</td>
+      </tr>
+      <tr>
+        <td>4..7</td>
+        <td>future use</td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <h2 id="16-language-codes">1.6 Language codes</h2>
+  <p>The 2-char language code ISO639-1 is used for identifying the language. The language-array length calculates</p>
+  <table>
+    <thead>
+      <tr>
+        <th>code</th>
+        <th>language</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>de</td>
+        <td>german</td>
+        <td>deutsch</td>
+      </tr>
+      <tr>
+        <td>en</td>
+        <td>english</td>
+        <td>englisch</td>
+      </tr>
+      <tr>
+        <td>fr</td>
+        <td>Français</td>
+        <td>franzoesisch</td>
+      </tr>
+      <tr>
+        <td>it</td>
+        <td>Italiano</td>
+        <td>Italienisch</td>
+      </tr>
+      <tr>
+        <td>es</td>
+        <td>Castellano</td>
+        <td>Spanisch</td>
+      </tr>
+      <tr>
+        <td>pt</td>
+        <td>Português</td>
+        <td>Portugiesisch</td>
+      </tr>
+      <tr>
+        <td>cz</td>
+        <td>Cesky</td>
+        <td>Tschechisch</td>
+      </tr>
+      <tr>
+        <td>pl</td>
+        <td>Polski</td>
+        <td>Polnisch</td>
+      </tr>
+      <tr>
+        <td>??</td>
+        <td>999 Internat.</td>
+        <td>international (Englisch)</td>
+      </tr>
+      <tr>
+        <td>ru</td>
+        <td>Russkix</td>
+        <td>Russisch</td>
+      </tr>
+    </tbody>
+  </table>
+  <h3 id="161-language-code-array">1.6.1 Language code Array</h3>
+  <ul>
+    <li>example of an array with 10 lanugages looks like this</li>
+  </ul>
+  <pre class="hljs"><code><div>deenfritesptczpl??ru
+</div></code></pre>
+  <p>applies to most devices</p>
+  <h2 id="17-timedate-formats-in-protocols-">1.7 Time/Date formats in protocols 🕒📅</h2>
+  <h3 id="171-unix-timestamp-unsigned-32-bit-le">1.7.1 Unix Timestamp (unsigned 32 bit LE)</h3>
+  <p>A unix timestamp converter can be found on <a href="https://www.unixtimestamp.com/">www.unixtimestamp.com</a></p>
+  <h3 id="172-short-timestamp-string">1.7.2 short Timestamp string</h3>
+  <p>used format string : <code>&quot;dd.mm.yy HH:MM:SS&quot;</code> with CLI-Command <code>&quot;&amp;M&quot;</code> or
+    RCP-Command GET_MEASUREMENT_REQ</p>
+  <ul>
+    <li>example :</li>
+  </ul>
+  <p><code>&quot;26.05.30 10:56:05\0&quot;</code> (zero terminated string) -&gt;
+    <code>32 36 2E 30 35 2E 33 30 20 31 30 3A 35 36 3A 30 35 00</code> (hex)</p>
+  <br>
+  <h1 id="2-rcp-commands-_">2 RCP Commands &gt;_</h1>
+  <p><strong>Command Overview Table</strong> :</p>
+  <table>
+    <thead>
+      <tr>
+        <th>CMD (hex)</th>
+        <th>Command Name</th>
+        <th>Description</th>
+        <th>Chapter</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>00</code></td>
+        <td>PING</td>
+        <td>connection test or protocol detection</td>
+        <td><a href="#21-rcp-ping_req-00-hex--fast-connection-test-or-protocol-detection">2.1</a></td>
+      </tr>
+      <tr>
+        <td><code>01</code></td>
+        <td>GET_STATUS</td>
+        <td>no function implemented yet</td>
+        <td><a href="#22-rcp-get_status_req-01-hex--only-responses---no-function-implemented-yet">2.2</a></td>
+      </tr>
+      <tr>
+        <td><code>20</code></td>
+        <td>SYSCMD</td>
+        <td>System command with sub-commands</td>
+        <td><a href="#23-rcp-syscmd_req-20-hex--system-command-with-sub-commands">2.3</a></td>
+      </tr>
+      <tr>
+        <td><code>22</code></td>
+        <td>SET_CMDMODE</td>
+        <td>set device command-mode</td>
+        <td><a href="#24-rcp-set_cmdmode-22-hex--set-device-command-mode">2.4</a></td>
+      </tr>
+      <tr>
+        <td><code>03</code></td>
+        <td>GET_MEASUREMENT</td>
+        <td>get device measurement extended string</td>
+        <td><a href="#25-rcp-get_measurement-03-hex--get-device-measurement-extended-string">2.5</a></td>
+      </tr>
+      <tr>
+        <td><code>04</code></td>
+        <td>GET_LANGUAGE</td>
+        <td>get device languages</td>
+        <td><a href="#26-rcp-get_language-04-hex--get-device-language-array--device-language">2.6</a></td>
+      </tr>
+      <tr>
+        <td><code>24</code></td>
+        <td>SET_LANGUAGE</td>
+        <td>set device language</td>
+        <td><a href="#27-rcp-set_language-24-hex--set-device-device-language">2.7</a></td>
+      </tr>
+      <tr>
+        <td><code>06</code></td>
+        <td>GET_DATETIME</td>
+        <td>get date+time as unix-timestamp and string</td>
+        <td><a href="#28-rcp-get_datetime-06-hex--get-date--time-as-unix-timestamp-and-string">2.8</a></td>
+      </tr>
+      <tr>
+        <td><code>26</code></td>
+        <td>SET_DATETIME</td>
+        <td>set date+time as unix-timestamp or string</td>
+        <td><a href="#29-rcp-set_datetime-26-hex--set-date--time-via-unix-timestamp-or-string">2.9</a></td>
+      </tr>
+      <tr>
+        <td><code>08</code></td>
+        <td>GET_FNNAME</td>
+        <td>get device calibration curve</td>
+        <td><a href="#210-rcp-get_fnname-08-hex--get-device-calibration-curve-nroffnfncidx-and-string">2.10</a></td>
+      </tr>
+      <tr>
+        <td><code>28</code></td>
+        <td>SET_FN</td>
+        <td>set device calibration curve by index</td>
+        <td><a href="#211-rcp-ping-short---fast-connection-test-without-serial-number">2.11</a></td>
+      </tr>
+      <tr>
+        <td><code>09</code></td>
+        <td>GET_SNNAME</td>
+        <td>Get device sensor name</td>
+        <td><a href="#212-rcp-get_snname-09-hex--get-device-sensor-name-string--nrofsensfncidx-and-string">2.12</a></td>
+      </tr>
+      <tr>
+        <td><code>0A</code></td>
+        <td>GET_FNARRAY</td>
+        <td>get array of avaliable functions</td>
+        <td><a href="#213-rcp-get_fnarray-0a-hex--get-device-function-array-of-avaliable-functions">2.13</a></td>
+      </tr>
+      <tr>
+        <td><code>0B</code></td>
+        <td>GET_SNARRAY</td>
+        <td>get array of avaliable sensors</td>
+        <td><a href="#214-rcp-get_snarray-0b-hex--get-device-sensors-array-of-avaliable-sensors">2.14</a></td>
+      </tr>
+      <tr>
+        <td><code>0C</code></td>
+        <td>GET_DEVICEINFO</td>
+        <td>get device info structure</td>
+        <td><a href="#215-rcp-get_deviceinfo-0c-hex--get-device-info-structure">2.15</a></td>
+      </tr>
+      <tr>
+        <td><code>0D</code></td>
+        <td>GET_LSTIDX</td>
+        <td>get m2h-parameters/settings</td>
+        <td><a href="#216-get_lstidx-0d-hex--get-lstidxlstidxarr-m2h-parameterssettings-sorted-in-plstidx">2.16</a></td>
+      </tr>
+      <tr>
+        <td><code>2D</code></td>
+        <td>SET_LSTIDX</td>
+        <td>set m2h-parameters/settings</td>
+        <td><a href="#217-set_lstidx-2d-hex--set-lstidxlstidxarr-m2h-parameterssettings-sorted-in-plstidx">2.17</a></td>
+      </tr>
+      <tr>
+        <td><code>0E</code></td>
+        <td>GET_VARS</td>
+        <td>get m2h-variables or array</td>
+        <td><a href="#218-get_vars-0e-hex--get-m2h-variable-var-or-the-whole-var-array-via-sorted-pvars">2.18</a></td>
+      </tr>
+    </tbody>
+  </table>
+  <h2 id="21-rcp-ping_req-00-hex--fast-connection-test-or-protocol-detection">2.1 RCP PING_REQ <code>00</code> (hex) :
+    fast connection test or protocol detection</h2>
+  <h3 id="211-rcp-ping-short---fast-connection-test-without-serial-number">2.1.1 RCP ping short - fast connection test
+    without serial number</h3>
+  <ul>
+    <li>example plain (short) command</li>
+  </ul>
+  <pre class="hljs"><code><div>14:45:12.242 -&gt; 01 00 00 00 01  
+                [RCP_START + PING_REQ + payloadsize + CS]
+
+14:45:12.577 &lt;- 01 40 00 00 41
+                [RCP_START + PING_CNF + payloadsize + CS]
+
+14:45:12.579 &lt;- 01 80 00 00 81 
+                [RCP_START + PING_IND + payloadsize + CS]
+</div></code></pre>
+  <h3 id="212-rcp-ping-long---detection-with-serial-number-ping----ping--">2.1.2 RCP ping long - detection with serial
+    number (Ping + '%' / Ping + '&amp;&amp;%')</h3>
+  <ul>
+    <li>hmc2 in RCP-Mode @ Bluetooth</li>
+  </ul>
+  <pre class="hljs"><code><div>14:45:12.242 -&gt; 25 01 00 01 00 00 00
+                %  [PING_REQ LONG  ]
+
+14:45:12.577 &lt;- 01 40 00 00 41
+                [PING_CNF    ]
+
+14:45:12.579 &lt;- 01 80 11 00 68 75 6D 69 6D 65 74 65 72 20 20 20 33 31 39 34 09 C4
+                [PING_IND ] h  u  m  i  m  e  t  e  r           3  1  9  4    [CS]
+</div></code></pre>
+  <ul>
+    <li>hmc2 in CLI-Mode @ Bluetooth</li>
+  </ul>
+  <pre class="hljs"><code><div>14:45:42.622 -&gt; 25 01 00 01 00 00 00
+                %  [PING_REQ LONG  ]
+
+14:45:42.937 &lt;- 68 75 6D 69 6D 65 74 65 72 20 20 20 33 31 39 34 09
+                h  u  m  i  m  e  t  e  r           3  1  9  4
+</div></code></pre>
+  <ul>
+    <li>hmc2 in RCP-Mode @ UART</li>
+  </ul>
+  <pre class="hljs"><code><div>14:45:12.242 -&gt; 26 25 25 01 00 01 00 00 00
+                &amp;  %  %  [PING_REQ LONG  ]
+
+14:45:12.577 &lt;- 01 40 00 00 41
+                [PING_CNF    ]
+
+14:45:12.579 &lt;- 01 80 11 00 68 75 6D 69 6D 65 74 65 72 20 20 20 33 31 39 34 09 C4
+                [PING_IND ] h  u  m  i  m  e  t  e  r           3  1  9  4    [CS]
+</div></code></pre>
+  <ul>
+    <li>example without detection:</li>
+  </ul>
+  <pre class="hljs"><code><div>14:45:12.242 -&gt; 26 25 25
+                &amp;  %  %
+xx:xx:xx.xxx -&gt; no response from hmc !
+    
+</div></code></pre>
+  <ul>
+    <li>hmc2 in CLI-Mode @ &amp;UART</li>
+  </ul>
+  <pre class="hljs"><code><div>14:45:42.622 -&gt; 26 25 25 01 00 01 00 00 00
+                &amp;  %  %  [PING_REQ LONG  ]
+
+14:45:42.937 &lt;- 26 25 68 75 6D 69 6D 65 74 65 72 20 20 20 33 31 39 34 09
+                &amp;  %  h  u  m  i  m  e  t  e  r           3  1  9  4
+</div></code></pre>
+  <ul>
+    <li>CLI-Mode @ Bluetooth:</li>
+  </ul>
+  <pre class="hljs"><code><div>14:45:12.242 -&gt; 25 01 00 00 00 01
+                ------------
+                explanation:
+                25      ='%' : CLI command for serialnumber only
+                01 00   = RCP_START + PING_REQ
+                00 00   = 0  : payloadsize
+                01      = CS : 01^00^00^00
+
+14:45:42.937 &lt;- 26 26 53 4E 3A 20 65 6D 63 6F 20 20 20 20 20 20 20 20 34 34 30 35 09
+                &amp;  &amp;  S  N  :     e  m  c  o                          4  4  0  5  \t
+</div></code></pre>
+  <ul>
+    <li>CLI-Mode @ UART</li>
+  </ul>
+  <pre class="hljs"><code><div>14:45:12.242 -&gt; 26 26 25 01 00 00 00 01
+                ------------
+                explanation:
+                26      = '&amp;' : activate CMD
+                26      = '&amp;' : send CMD
+                25      = '%' : CLI command for serialnumber only
+
+14:45:42.937 &lt;- 01 00 00 00 01
+                &quot; 0x01 0x00 0x00 0x00 0x01 = PING_REQ&lt;br&gt;
+</div></code></pre>
+  <h2 id="22-rcp-get_status_req-01-hex--only-responses---no-function-implemented-yet">2.2 RCP GET_STATUS_REQ
+    <code>01</code> (hex) : only responses - no function implemented yet</h2>
+  <h3 id="221-example-with-payloadsize0">2.2.1 example with payloadsize=0:</h3>
+  <pre class="hljs"><code><div>16:56:09.973 -&gt; 01 01 00 00 00
+                [RCP_START + GET_STATUS_REQ + payloadsize + CS]
+
+16:56:10.152 -&gt; 01 41 00 00 40
+                [RCP_START + GET_STATUS_CNF + payloadsize + CS]
+
+16:56:10.154 -&gt; 01 81 00 00 80
+                [RCP_START + GET_STATUS_IND + payloadsize + CS]
+</div></code></pre>
+  <h2 id="23-rcp-syscmd_req-20-hex--system-command-with-sub-commands">2.3 RCP SYSCMD_REQ <code>20</code> (hex) : System
+    command with sub-commands</h2>
+  <h3 id="231-rcpsubsyscmdreset-00-hex--hard-reset-of-hmc-via-watchdog">2.3.1 RcpSubSysCmdReset <code>00</code> (hex) :
+    Hard Reset of HMC via watchdog</h3>
+  <h4 id="2311-example">2.3.1.1 example:</h4>
+  <pre class="hljs"><code><div>15:46:55.687 -&gt; 01 20 01 00 00 20
+                [RCP_START + SYSCMD_REQ + payloadsize + RcpSubSysCmdReset + CS]
+
+15:46:56.003 &lt;- 01 60 01 00 00 60
+                [RCP_START + SYSCMD_CNF + payloadsize + RcpSubSysCmdReset + CS]
+
+15:46:56.010 &lt;- 01 A0 01 00 00 A0
+                [RCP_START + SYSCMD_IND + payloadsize + RcpSubSysCmdReset + CS]
+</div></code></pre>
+  <h3 id="232-rcpsubsyscmdpoweroff-01-hex--power-off-hmc-same-as-pressing-power-button">2.3.2 RcpSubSysCmdPowerOff
+    <code>01</code> (hex) : Power off HMC (same as pressing power-button)</h3>
+  <p>⚠️ only avaliable for devices with Sleepmode</p>
+  <h4 id="2321-working-example---device-with-sleepmode">2.3.2.1 working example - device with Sleepmode:</h4>
+  <pre class="hljs"><code><div>15:53:29.270 -&gt; 01 20 01 00 01 21
+                [RCP_START + SYSCMD_REQ + payloadsize + RcpSubSysCmdPowerOff+ CS]
+
+15:53:29.606 &lt;- 01 60 01 00 01 61
+                [RCP_START + SYSCMD_CNF + payloadsize + RcpSubSysCmdPowerOff + CS]
+
+15:53:29.609 &lt;- 01 A0 01 00 01 A1
+                [RCP_START + SYSCMD_IND + payloadsize + RcpSubSysCmdPowerOff + CS]
+</div></code></pre>
+  <h4 id="2322-not-working-example---device-without-sleepmode">2.3.2.2 not working example - device without Sleepmode:
+  </h4>
+  <pre class="hljs"><code><div>15:53:29.270 -&gt; 01 20 01 00 01 21
+                [RCP_START + SYSCMD_REQ + payloadsize + RcpSubSysCmdPowerOff + CS]
+                    
+15:53:29.606 &lt;- 01 E0 01 00 01 E1
+                [RCP_START + SYSCMD_ERR + payloadsize + RcpSubSysCmdPowerOff + CS]
+</div></code></pre>
+  <h3 id="233-rcpsubsyscmdcontrast-02-hex--set-display-contrast-of-hmc">2.3.3 RcpSubSysCmdContrast <code>02</code> (hex)
+    : set display contrast of HMC</h3>
+  <p>value range contrast is 0-30 (15=default)</p>
+  <h4 id="2331-example-set-contrast-to-7">2.3.3.1 example set contrast to 7:</h4>
+  <pre class="hljs"><code><div>16:05:08.133 -&gt; 01 20 02 00 02 07 26
+                [RCP_START + SYSCMD_REQ + payloadsize + RcpSubSysCmdContrast + Value(=7) + CS]
+
+16:05:08.312 &lt;- 01 60 01 00 02 62
+                [RCP_START + SYSCMD_CNF + payloadsize + RcpSubSysCmdContrast + CS]
+
+16:05:08.314 &lt;- 01 A0 01 00 02 A2
+                [RCP_START + SYSCMD_IND + payloadsize + RcpSubSysCmdContrast + CS]
+
+</div></code></pre>
+  <h4 id="2332-example-set-contrast-to-15">2.3.3.2 example set contrast to 15:</h4>
+  <pre class="hljs"><code><div>16:05:08.133 -&gt; 01 20 02 00 02 0F 2E
+                [RCP_START + SYSCMD_REQ + payloadsize + RcpSubSysCmdContrast + Value(=15) + CS]
+
+16:05:08.312 &lt;- 01 60 01 00 02 62
+                [RCP_START + SYSCMD_CNF + payloadsize + RcpSubSysCmdContrast + CS]
+
+16:05:08.314 &lt;- 01 A0 01 00 02 A2
+                [RCP_START + SYSCMD_IND + payloadsize + RcpSubSysCmdContrast + CS]
+</div></code></pre>
+  <h3 id="234-rcpsubsyscmdadjust-03-hex--run-adjust-on-hmc">2.3.4 RcpSubSysCmdAdjust <code>03</code> (hex) : run adjust
+    on HMC</h3>
+  <p>⚠️ only avaliable on devices with adjust menu</p>
+  <p>The timeout value varies on device but mostly it is 320 * 50 ms (~ 16 seconds)</p>
+  <h4 id="2341-example-with-timeout--error">2.3.4.1 example with timeout + error:</h4>
+  <pre class="hljs"><code><div>16:13:17.674 -&gt; 01 20 01 00 03 23
+                [RCP_START + SYSCMD_REQ + payloadsize + RcpSubSysCmdAdjust + CS]
+
+16:13:17.978 &lt;- 01 60 03 00 03 01 40 20
+                [RCP_START + SYSCMD_CNF + payloadsize + RcpSubSysCmdAdjust + Timeout + CS]
+
+16:13:34.018 &lt;- 01 E0 01 00 03 E3
+                [RCP_START + SYSCMD_ERR + payloadsize + RcpSubSysCmdAdjust + CS]
+</div></code></pre>
+  <h4 id="2342-example-with-no-error">2.3.4.2 example with no error:</h4>
+  <pre class="hljs"><code><div>16:13:17.674 -&gt; 01 20 01 00 03 23
+                [RCP_START + SYSCMD_REQ + payloadsize + RcpSubSysCmdAdjust + CS]
+
+16:13:17.978 &lt;- 01 60 03 00 03 01 40 20
+                [RCP_START + SYSCMD_CNF + payloadsize + RcpSubSysCmdAdjust + Timeout + CS]
+
+16:13:19.034 &lt;- 01 A0 01 00 03 A3 
+                [RCP_START + SYSCMD_IND + payloadsize + RcpSubSysCmdAdjust + CS]
+</div></code></pre>
+  <h3 id="235-rcpsubsyscmdexitlist-04-hex">2.3.5 RcpSubSysCmdExitList <code>04</code> (hex)</h3>
+  <ul>
+    <li>exit from lists or adjust menues</li>
+  </ul>
+  <h4 id="2351-example">2.3.5.1 example</h4>
+  <pre class="hljs"><code><div>16:25:53.033 -&gt; 01 20 01 00 04 24
+                [RCP_START + SYSCMD_REQ + payloadsize + RcpSubSysCmdExitList + CS]
+
+16:25:53.686 &lt;- 01 60 01 00 04 64
+                [RCP_START + SYSCMD_CNF + payloadsize + RcpSubSysCmdExitList + CS]
+
+16:25:53.688 &lt;- 01 A0 01 00 04 A4
+                [RCP_START + SYSCMD_IND + payloadsize + RcpSubSysCmdExitList + CS]
+</div></code></pre>
+  <h3 id="236-all-other-rcsubsys-commands-05-ff-hex--no-respond-from-hmc">2.3.6 all other RcSubSys-commands
+    <code>05-ff</code> (hex) : no respond from HMC</h3>
+  <h2 id="24-rcp-set_cmdmode-22-hex--set-device-command-mode">2.4 RCP SET_CMDMODE <code>22</code> (hex) : Set device
+    command-mode</h2>
+  <h3 id="241-example--set-to-cli-mode">2.4.1 example : set to CLI mode</h3>
+  <pre class="hljs"><code><div>08:54:29.682 -&gt; 01 22 01 00 00 22
+                [RCP_START + SET_CMDMODE_REQ + payloadsize + CS]
+
+08:54:30.073 &lt;- 01 62 00 00 63
+                [RCP_START + SET_CMDMODE_CNF + payloadsize + CS]
+
+08:54:30.546 &lt;- 01 A2 01 00 00 A2
+                [RCP_START + SET_CMDMODE_IND + payloadsize + payload + CS]
+</div></code></pre>
+  <h3 id="242-example--set-to-rcp-mode---mostly-you-have-to-send-the-command-two-times">2.4.2 example : set to RCP mode
+    - mostly you have to send the command two times<br></h3>
+  <p>⚠️ this command is only accepted / processed in main-menu like all other 'CLI'-commands</p>
+  <pre class="hljs"><code><div>08:59:26.973 -&gt; 01 22 01 00 01 23
+                [RCP_START + SET_CMDMODE_REQ + payloadsize + CS]
+
+08:59:27.190 &lt;- 01 62 00 00 63
+                [RCP_START + SET_CMDMODE_CNF + payloadsize + CS]
+
+08:59:27.670 &lt;- 01 A2 01 00 01 A3
+                [RCP_START + SET_CMDMODE_IND + payloadsize + payload + CS]
+</div></code></pre>
+  <h2 id="25-rcp-get_measurement-03-hex--get-device-measurement-extended-string">2.5 RCP GET_MEASUREMENT <code>03</code>
+    (hex) : Get device measurement extended string</h2>
+  <p>same string as <a href="#3-cli-protocol-means-command-line-interface">CLI-command</a> <a
+      href="#34-cli-command-measure-long-m">'&amp;M'</a> witch is a extended version of the CLI-command <a
+      href="#33-cli-command-measure-short-m">'&amp;m'</a> - <a href="#3-cli-protocol-means-command-line-interface">see
+      also</a></p>
+  <h3 id="251-example-with-payloadsize0--amp500_m6---device-with-log_seriennr-startstring--sn---">2.5.1 example with
+    payloadsize=0 @ AMP500_M6 ( = device with LOG_SERIENNR Startstring : &quot;SN: &quot; ) :</h3>
+  <pre class="hljs"><code><div>12:37:41.580 -&gt; 01 03 00 00 02
+                [RCP_START + GET_MEASUREMENT_REQ + payloadsize + CS]
+
+12:37:41.876 &lt;- 01 43 00 00 42
+                [RCP_START + GET_MEASUREMENT_CNF + payloadsize + CS]
+
+12:37:41.879 &lt;- 01 83 58 00 
+                26 53 53 4E 3A 20 65 6D 63 6F 20 20 20 20 20 20 20
+                20 34 34 30 35 09 26 46 20 32 2E 34 26 54 20 33 34
+                2E 30 B0 26 44 32 36 2E 30 35 2E 32 36 20 31 36 3A
+                33 34 3A 35 33 26 58 41 50 35 30 30 2D 4D 36 26 6E
+                31 34 26 4E 52 65 66 65 72 65 6E 7A 26 54 45 44 31
+                42 0D 0A 6B
+               &quot;&amp;SSN: emco        4405&lt;\t&gt;&amp;F 2.4&amp;T 34.0°&amp;D26.05.26&quot;
+               &quot;16:34:53&amp;XAP500-M6&amp;n14&amp;NReferenz&amp;TED1B&lt;\r&gt;&lt;\n&gt;&quot;
+               [RCP_START + GET_MEASUREMENT_IND + payloadsize + payload + CS]
+</div></code></pre>
+  <ul>
+    <li>
+      <p>explanation of response GET_MEASUREMENT_IND :</p>
+      <table>
+        <thead>
+          <tr>
+            <th>data (string marked by &quot;&quot;)</th>
+            <th>function</th>
+            <th>additional note</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>01</code></td>
+            <td><a href="#11-abbreviations">RCP_START</a></td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><code>83</code></td>
+            <td>GET_MEASUREMENT_IND</td>
+            <td>indication of GET_MEASUREMENT_REQ</td>
+          </tr>
+          <tr>
+            <td><code>58 00 </code></td>
+            <td>payloadsize (LSB first) = 88</td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><strong>start CLI command part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>&quot;&amp;S&quot;</code></td>
+            <td>marking tag serialnumber</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>&quot;SN: &quot;</code></td>
+            <td>LOG_SERIENNR Startstring</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>&quot;emco        4405&quot;</code></td>
+            <td>device serialnumber</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>&quot;&lt;\t&gt;&quot;</code></td>
+            <td>tabulator</td>
+            <td>marks the end of serialnumber-tag</td>
+          </tr>
+          <tr>
+            <td><code>&quot;&amp;F 2.4&quot;</code></td>
+            <td>tag F : moisture level</td>
+            <td>decimal string value like on display</td>
+          </tr>
+          <tr>
+            <td><code>&quot;&amp;T 34.0°&quot;</code></td>
+            <td>tag T : temperature</td>
+            <td>decimal string value + unit like on display</td>
+          </tr>
+          <tr>
+            <td><code>&quot;&amp;D26.05.26 16:34:53&quot;</code></td>
+            <td>tag D : timestamp string</td>
+            <td>independent from device language</td>
+          </tr>
+          <tr>
+            <td><code>&quot;&amp;XAP500-M6&quot;</code></td>
+            <td>tag X : devicename string</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>&quot;&amp;n14&quot;</code></td>
+            <td>tag n : CC-index in hex</td>
+            <td>for active calibration curve</td>
+          </tr>
+          <tr>
+            <td><code>&quot;&amp;NReferenz&quot;</code></td>
+            <td>tag N : CC-name</td>
+            <td>for active calibration curve</td>
+          </tr>
+          <tr>
+            <td><code>&quot;&amp;TED1B&quot;</code></td>
+            <td>tag T : cli checksum in hex</td>
+            <td><a href="#31-cli-checksum-calculation">see</a></td>
+          </tr>
+          <tr>
+            <td><code>&quot;&lt;\r&gt;&lt;\n&gt;&quot;</code></td>
+            <td>end of line/message</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><strong>end CLI command part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>6B</code></td>
+            <td>RCP checksum</td>
+            <td><a href="#13-rcp-checksum">see</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </li>
+  </ul>
+  <h3 id="252-example-with-payloadsize0--fs3-device-">2.5.2 example with payloadsize=0 @ FS3 Device :</h3>
+  <pre class="hljs"><code><div>17:01:12.398 -&gt; 01 03 00 00 02
+                [RCP_START + GET_MEASUREMENT_REQ + payloadsize + CS]
+
+17:01:12.736 &lt;- 01 43 00  00 42
+                [RCP_START + GET_MEASUREMENT_CNF + payloadsize + CS]
+
+17:01:12.739 &lt;- 01 83 4F 00 
+                26 53 68 75 6D 69 6D 65 74 65 72 20 20 20 33 31
+                39 34 09 26 46 37 39 2E 38 26 54 20 32 38 2E 30
+                B0 26 44 32 36 2E 30 35 2E 32 37 20 31 36 3A 32
+                39 3A 35 38 26 58 46 53 33 26 6E 31 41 26 4E 52
+                65 66 65 72 65 6E 7A 26 54 45 44 35 34 0D 0A 6F
+               &quot;&amp;Shumimeter   3194&lt;\t&gt;&amp;F79.8&amp;T 28.0°&amp;D26.05.27 &quot;
+               &quot;16:29:58&amp;XFS3&amp;n1A&amp;NReferenz&amp;TED54&lt;\r&gt;&lt;\n&gt;&quot;
+               [RCP_START + GET_MEASUREMENT_IND + payloadsize + payload + CS]
+</div></code></pre>
+  <ul>
+    <li>
+      <p>explanation of response GET_MEASUREMENT_IND :</p>
+      <table>
+        <thead>
+          <tr>
+            <th>data (string marked by &quot;&quot;)</th>
+            <th>function</th>
+            <th>additional note</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>01</code></td>
+            <td><a href="#11-abbreviations">RCP_START</a></td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><code>83</code></td>
+            <td>GET_MEASUREMENT_IND</td>
+            <td>indication of GET_MEASUREMENT_REQ</td>
+          </tr>
+          <tr>
+            <td><code>4F 00 </code></td>
+            <td>payloadsize (LSB first) = 79</td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><strong>start CLI command part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>&quot;&amp;S&quot;</code></td>
+            <td>marking tag serialnumber</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>&quot;humimeter   3194&quot;</code></td>
+            <td>device serialnumber</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>&quot;&lt;\t&gt;&quot;</code></td>
+            <td>tabulator</td>
+            <td>marks the end of serialnumber-tag</td>
+          </tr>
+          <tr>
+            <td><code>&quot;&amp;F79.8&quot;</code></td>
+            <td>tag F : moisture level</td>
+            <td>decimal string value like on display</td>
+          </tr>
+          <tr>
+            <td><code>&quot;&amp;T 28.0°&quot;</code></td>
+            <td>tag T : temperature</td>
+            <td>decimal string value + unit like on display</td>
+          </tr>
+          <tr>
+            <td><code>&quot;&amp;D26.05.27 16:29:58&quot;</code></td>
+            <td>tag D : timestamp string</td>
+            <td>independent from device language</td>
+          </tr>
+          <tr>
+            <td><code>&quot;&amp;XFS3&quot;</code></td>
+            <td>tag X : devicename string</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>&quot;&amp;n1A&quot;</code></td>
+            <td>tag n : CC-index in hex</td>
+            <td>for active calibration curve</td>
+          </tr>
+          <tr>
+            <td><code>&quot;&amp;NReferenz&quot;</code></td>
+            <td>tag N : CC-name</td>
+            <td>for active calibration curve</td>
+          </tr>
+          <tr>
+            <td><code>&quot;&amp;TED54&quot;</code></td>
+            <td>tag T : cli checksum in hex</td>
+            <td><a href="#31-cli-checksum-calculation">see</a></td>
+          </tr>
+          <tr>
+            <td><code>&quot;&lt;\r&gt;&lt;\n&gt;&quot;</code></td>
+            <td>end of line/message</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><strong>end CLI command part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>6F</code></td>
+            <td>RCP checksum</td>
+            <td><a href="#13-rcp-checksum">see</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </li>
+  </ul>
+  <h2 id="26-rcp-get_language-04-hex--get-device-language-array--device-language">2.6 RCP GET_LANGUAGE <code>04</code>
+    (hex) : Get device language array + device language</h2>
+  <h3 id="261-example-with-payloadsize0-on-fs3-device-">2.6.1 example with payloadsize=0 on FS3 Device :</h3>
+  <pre class="hljs"><code><div>17:18:24.195 -&gt; 01 04 00 00 05
+                [RCP_START + GET_LANGUAGE_REQ + payloadsize + CS]
+
+17:18:24.570 &lt;- 01 44 00 00 45
+                [RCP_START + GET_LANGUAGE_CNF + payloadsize + CS]
+
+17:18:24.571 &lt;- 01 84 16 00 0A 00 64 65 65 6E 66 72 69 74 65 73 70 74 63 7A 70 6C 3F 3F 72 75 8A
+                [RCP_START + GET_LANGUAGE_IND + payloadsize + payload + CS]
+
+</div></code></pre>
+  <ul>
+    <li>
+      <p>explanation of response GET_LANGUAGE_IND :</p>
+      <table>
+        <thead>
+          <tr>
+            <th>data (string marked by &quot;&quot;)</th>
+            <th>function</th>
+            <th>additional note</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>01</code></td>
+            <td><a href="#11-abbreviations">RCP_START</a></td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><code>84</code></td>
+            <td>GET_LANGUAGE_IND</td>
+            <td>indication of GET_LANGUAGE_REQ</td>
+          </tr>
+          <tr>
+            <td><code>16 00 </code></td>
+            <td>payloadsize (LSB first) = 22</td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><strong>start RCP payload part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>0A</code></td>
+            <td>1 byte number of languages</td>
+            <td>= 10</td>
+          </tr>
+          <tr>
+            <td><code>00</code></td>
+            <td>1 byte active language index</td>
+            <td>= 0 (in this case german)</td>
+          </tr>
+          <tr>
+            <td><code>64 65 65 6E 66 72 69 74 65 73 70 74 63 7A 70 6C 3F 3F 72 75</code></td>
+            <td>(number of languages * 2) bytes</td>
+            <td>= &quot;deenfritesptczpl??ru&quot; <a href="#161-language-code-array">see</a></td>
+          </tr>
+          <tr>
+            <td><strong>end RCP payload part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>43</code></td>
+            <td>RCP checksum</td>
+            <td><a href="#13-rcp-checksum">see</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </li>
+  </ul>
+  <h2 id="27-rcp-set_language-24-hex--set-device-device-language">2.7 RCP SET_LANGUAGE <code>24</code> (hex) : Set
+    device device language</h2>
+  <h3 id="271-example">2.7.1 example</h3>
+  <pre class="hljs"><code><div>17:32:05.769 -&gt; 01 24 01 00 01 25
+                [RCP_START + SET_LANGUAGE_REQ + payloadsize + payload + CS]
+
+17:32:06.099 &lt;- 01 64 00 00 65
+                [RCP_START + SET_LANGUAGE_CNF + payloadsize + CS]
+
+17:32:06.101 &lt;- 01 A4 00 00 A5
+                [RCP_START + SET_LANGUAGE_IND + payloadsize + CS]
+</div></code></pre>
+  <ul>
+    <li>
+      <p>explanation of request SET_LANGUAGE_REQ :</p>
+      <table>
+        <thead>
+          <tr>
+            <th>data (string marked by &quot;&quot;)</th>
+            <th>function</th>
+            <th>additional note</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>01</code></td>
+            <td><a href="#11-abbreviations">RCP_START</a></td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><code>24</code></td>
+            <td>SET_LANGUAGE_REQ</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>01 00</code></td>
+            <td>payloadsize (LSB first) = 1</td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><strong>start RCP payload part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>01</code></td>
+            <td>1 byte languages index</td>
+            <td>= 1 : in this case : english</td>
+          </tr>
+          <tr>
+            <td><strong>end RCP payload part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>25</code></td>
+            <td>RCP checksum</td>
+            <td><a href="#13-rcp-checksum">see</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </li>
+  </ul>
+  <h2 id="28-rcp-get_datetime-06-hex--get-date--time-as-unix-timestamp-and-string">2.8 RCP GET_DATETIME <code>06</code>
+    (hex) : Get date + time as unix-timestamp and string</h2>
+  <h3 id="281-example">2.8.1 example</h3>
+  <pre class="hljs"><code><div>09:05:44.438 -&gt; 01 06 00 00 07
+                [RCP_START + GET_DATETIME_REQ + payloadsize + CS]
+
+09:05:44.773 &lt;- 01 46 00 00 47
+                [RCP_START + GET_DATETIME_CNF + payloadsize + CS]
+
+09:05:44.774 &lt;- 01 86 16 00 45 C2 1A 6A 32 36 2E 30 35 2E 33 30 20 31
+                30 3A 35 36 3A 30 35 00 43
+                [RCP_START + GET_DATETIME_IND + payloadsize + payload + CS]
+</div></code></pre>
+  <ul>
+    <li>
+      <p>explanation of response GET_DATETIME_IND :</p>
+      <table>
+        <thead>
+          <tr>
+            <th>data (string marked by &quot;&quot;)</th>
+            <th>function</th>
+            <th>additional note</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>01</code></td>
+            <td><a href="#11-abbreviations">RCP_START</a></td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><code>86</code></td>
+            <td>GET_DATETIME_IND</td>
+            <td>indication of GET_DATETIME_REQ</td>
+          </tr>
+          <tr>
+            <td><code>16 00 </code></td>
+            <td>payloadsize (LSB first) = 22</td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><strong>start RCP payload part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>45 C2 1A 6A</code></td>
+            <td>unix-timestamp 32 bit - LE</td>
+            <td>= 1780138565 ^ 30.06.2026 10:56:05 GMT</td>
+          </tr>
+          <tr>
+            <td><code>32 36 2E 30 35 2E 33 30 20</code></td>
+            <td>timestamp string : &quot;dd.mm.yy &quot;</td>
+            <td>= &quot;26.05.30 &quot;</td>
+          </tr>
+          <tr>
+            <td><code>31 30 3A 35 36 3A 30 35 00</code></td>
+            <td>&quot;HH:MM:SS&quot;, zero terminated</td>
+            <td>= &quot;10:56:05&quot; 00</td>
+          </tr>
+          <tr>
+            <td><strong>end RCP payload part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>43</code></td>
+            <td>RCP checksum</td>
+            <td><a href="#13-rcp-checksum">see</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </li>
+  </ul>
+  <h2 id="29-rcp-set_datetime-26-hex--set-date--time-via-unix-timestamp-or-string">2.9 RCP SET_DATETIME <code>26</code>
+    (hex) : Set date + time via unix-timestamp or string</h2>
+  <h3 id="291-example-by-unix-timestamp">2.9.1 example by unix-timestamp</h3>
+  <pre class="hljs"><code><div>09:20:07.995 -&gt; 01 26 04 00 B0 18 AF 69 4D
+                [RCP_START + SET_DATETIME_REQ + payloadsize + payload + CS] 
+ 
+09:20:08.364 &lt;- 01 66 00 00 67 
+                [RCP_START + SET_DATETIME_CNF + payloadsize + CS]
+
+09:20:08.367 &lt;- 01 A6 00 00 A7 
+                [RCP_START + SET_DATETIME_INF + payloadsize + CS]
+</div></code></pre>
+  <ul>
+    <li>
+      <p>explanation of request SET_DATETIME_REQ by unix-timestamp :</p>
+      <table>
+        <thead>
+          <tr>
+            <th>data (string marked by &quot;&quot;)</th>
+            <th>function</th>
+            <th>additional note</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>01</code></td>
+            <td><a href="#11-abbreviations">RCP_START</a></td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><code>26</code></td>
+            <td>SET_DATETIME_REQ</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>04 00</code></td>
+            <td>payloadsize (LSB first) = 4</td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><strong>start RCP payload part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>B0 18 AF 69</code></td>
+            <td>4 byte / 32 bit - LE unix-timestamp</td>
+            <td>= 1773082800 ^ 09.03.2026 19:00:00 GMT</td>
+          </tr>
+          <tr>
+            <td><strong>end RCP payload part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>17</code></td>
+            <td>RCP checksum</td>
+            <td><a href="#13-rcp-checksum">see</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </li>
+  </ul>
+  <h3 id="292-example-by-date--time-string">2.9.2 example by date + time string</h3>
+  <pre class="hljs"><code><div>12:44:18.434 -&gt; 01 26 11 00 32 36 2E 30 36 2E 30 32 20 31 32 3A 34 33 3A 35 30 17
+                [RCP_START + SET_DATETIME_REQ + payloadsize + payload + CS]
+
+12:44:18.917 &lt;- 01 66 00 00 67
+                [RCP_START + SET_DATETIME_CNF + payloadsize + CS]
+
+12:44:18.920 &lt;- 01 A6 00 00 A7
+                [+RCP_STARTSET_DATETIME_INF + payloadsize + CS]
+</div></code></pre>
+  <ul>
+    <li>
+      <p>explanation of request SET_DATETIME_REQ by string :</p>
+      <table>
+        <thead>
+          <tr>
+            <th>data (string marked by &quot;&quot;)</th>
+            <th>function</th>
+            <th>additional note</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>01</code></td>
+            <td><a href="#11-abbreviations">RCP_START</a></td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><code>26</code></td>
+            <td>SET_DATETIME_REQ</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>11 00</code></td>
+            <td>payloadsize (LSB first) = 17</td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><strong>start RCP payload part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>32 36 2E 30 36 2E 30 32 20 31 32 3A 34 33 3A 35 30</code></td>
+            <td>17 byte time/date string</td>
+            <td>= &quot;26.06.02 12:43:50&quot;</td>
+          </tr>
+          <tr>
+            <td><strong>end RCP payload part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>17</code></td>
+            <td>RCP checksum</td>
+            <td><a href="#13-rcp-checksum">see</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </li>
+  </ul>
+  <h2 id="210-rcp-get_fnname-08-hex--get-device-calibration-curve-nroffnfncidx-and-string">2.10 RCP GET_FNNAME
+    <code>08</code> (hex) : Get device calibration curve: NrOfFn,FncIdx and string</h2>
+  <p>optional get string in selected language by 1st payload byte</p>
+  <h3 id="2101-example-get-active-calibration-curve-in-active-language">2.10.1 example get active calibration curve in
+    active language</h3>
+  <pre class="hljs"><code><div>13:30:12.346 -&gt; 01 08 00 00 09
+                [RCP_START + GET_FNNAME_REQ + payloadsize + CS]
+
+13:30:12.534 &lt;- 01 48 00 00 49
+                [RCP_START + GET_FNNAME_CNF + payloadsize + CS]
+
+13:30:12.537 &lt;- 01 88 23 00 
+                1B 0B 32 38 35 67 20 52 6F 68 6B 61 66 66 65 65 20 62 
+                65 68 61 6E 64 65 6C 74 2F 67 65 73 63 68 E4 6C 74 6D
+                [RCP_START + GET_FNNAME_IND + payloadsize + payload + CS]
+</div></code></pre>
+  <ul>
+    <li>
+      <p>explanation of response GET_FNNAME_IND :</p>
+      <table>
+        <thead>
+          <tr>
+            <th>data (string marked by &quot;&quot;)</th>
+            <th>function</th>
+            <th>additional note</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>01</code></td>
+            <td><a href="#11-abbreviations">RCP_START</a></td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><code>88</code></td>
+            <td>GET_FNNAME_IND</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>23 00</code></td>
+            <td>payloadsize (LSB first) = 35</td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><strong>start RCP payload part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>1B</code></td>
+            <td>1 byte NrOfFn</td>
+            <td>= 27 : nr of calibration curves+sensors</td>
+          </tr>
+          <tr>
+            <td><code>0B</code></td>
+            <td>1 byte active calibration curve</td>
+            <td>= 11 : index of active calibration curve</td>
+          </tr>
+          <tr>
+            <td>
+              <code>32 38 35 67 20 52 6F 68 6B 61 66 66 65 65 20 62 65 68 61 6E 64 65 6C 74 2F 67 65 73 63 68 E4 6C 74</code>
+            </td>
+            <td>n byte active calibration curve string</td>
+            <td>= &quot;285g Rohkaffee behandelt/geschält&quot;</td>
+          </tr>
+          <tr>
+            <td><strong>end RCP payload part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>6D</code></td>
+            <td>RCP checksum</td>
+            <td><a href="#13-rcp-checksum">see</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </li>
+  </ul>
+  <h3 id="2102-example-get-active-calibration-curve-in-given-language">2.10.2 example get active calibration curve in
+    given language</h3>
+  <pre class="hljs"><code><div>14:13:51.390 -&gt; 01 08 01 00 01 09
+                [RCP_START + GET_FNNAME_REQ + payloadsize + payload + CS]
+
+14:13:51.557 &lt;- 01 48 00 00 49
+                [RCP_START + GET_FNNAME_CNF + payloadsize + CS]
+
+14:13:51.558 &lt;- 01 88 23 00 
+                1B 0B 32 38 35 67 20 52 61 77 20 63 6F 66 66 65 65 20 
+                70 72 6F 63 65 73 73 65 64 2F 73 68 65 6C 6C 65 64 B0
+                [RCP_START + GET_FNNAME_IND + payloadsize + payload + CS]
+</div></code></pre>
+  <ul>
+    <li>
+      <p>explanation of request GET_FNNAME_REQ :</p>
+      <table>
+        <thead>
+          <tr>
+            <th>data (string marked by &quot;&quot;)</th>
+            <th>function</th>
+            <th>additional note</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>01</code></td>
+            <td><a href="#11-abbreviations">RCP_START</a></td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><code>08</code></td>
+            <td>GET_FNNAME_REQ</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>01 00</code></td>
+            <td>payloadsize (LSB first) = 01</td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><strong>start RCP payload part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>01</code></td>
+            <td>1 byte language index</td>
+            <td>= 1 : in this case english</td>
+          </tr>
+          <tr>
+            <td><strong>end RCP payload part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>09</code></td>
+            <td>RCP checksum</td>
+            <td><a href="#13-rcp-checksum">see</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </li>
+    <li>
+      <p>explanation of response GET_FNNAME_IND :</p>
+      <table>
+        <thead>
+          <tr>
+            <th>data (string marked by &quot;&quot;)</th>
+            <th>function</th>
+            <th>additional note</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>01</code></td>
+            <td><a href="#11-abbreviations">RCP_START</a></td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><code>88</code></td>
+            <td>GET_FNNAME_IND</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>23 00</code></td>
+            <td>payloadsize (LSB first) = 35</td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><strong>start RCP payload part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>1B</code></td>
+            <td>1 byte NrOfFn</td>
+            <td>= 27 : nr of calibration curves+sensors</td>
+          </tr>
+          <tr>
+            <td><code>0B</code></td>
+            <td>1 byte active calibration curve</td>
+            <td>= 11 : index of active calibration curve</td>
+          </tr>
+          <tr>
+            <td>
+              <code>32 38 35 67 20 52 61 77 20 63 6F 66 66 65 65 20 70 72 6F 63 65 73 73 65 64 2F 73 68 65 6C 6C 65 64</code>
+            </td>
+            <td>n byte active calibration curve string</td>
+            <td>= &quot;285g Raw coffee processed/shelled&quot;</td>
+          </tr>
+          <tr>
+            <td><strong>end RCP payload part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>B0</code></td>
+            <td>RCP checksum</td>
+            <td><a href="#13-rcp-checksum">see</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </li>
+  </ul>
+  <h3 id="2103-example-get-different-calibration-curve-in-given-language">2.10.3 example get different calibration curve
+    in given language</h3>
+  <pre class="hljs"><code><div>14:27:33.813 -&gt; 01 08 02 00 01 1A 10
+                [RCP_START + GET_FNNAME_REQ + payloadsize + payload + CS]
+
+14:27:34.107 &lt;- 01 48 00 00 49
+                [RCP_START + GET_FNNAME_CNF + payloadsize + CS]
+
+14:27:34.108 &lt;- 01 88 0B 00 1B 1A 52 65 66 65 72 65 6E 63 65 C8
+                [RCP_START + GET_FNNAME_IND + payloadsize + payload + CS]
+</div></code></pre>
+  <ul>
+    <li>
+      <p>explanation of request GET_FNNAME_REQ :</p>
+      <table>
+        <thead>
+          <tr>
+            <th>data (string marked by &quot;&quot;)</th>
+            <th>function</th>
+            <th>additional note</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>01</code></td>
+            <td><a href="#11-abbreviations">RCP_START</a></td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><code>08</code></td>
+            <td>GET_FNNAME_REQ</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>02 00</code></td>
+            <td>payloadsize (LSB first) = 01</td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><strong>start RCP payload part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>01</code></td>
+            <td>1 byte language index</td>
+            <td>= 1 : in this case english</td>
+          </tr>
+          <tr>
+            <td><code>1A</code></td>
+            <td>1 byte calibration curve index</td>
+            <td>= 26</td>
+          </tr>
+          <tr>
+            <td><strong>end RCP payload part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>10</code></td>
+            <td>RCP checksum</td>
+            <td><a href="#13-rcp-checksum">see</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </li>
+    <li>
+      <p>explanation of response GET_FNNAME_IND :</p>
+      <table>
+        <thead>
+          <tr>
+            <th>data (string marked by &quot;&quot;)</th>
+            <th>function</th>
+            <th>additional note</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>01</code></td>
+            <td><a href="#11-abbreviations">RCP_START</a></td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><code>88</code></td>
+            <td>GET_FNNAME_IND</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>0B 00</code></td>
+            <td>payloadsize (LSB first) = 11</td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><strong>start RCP payload part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>1B</code></td>
+            <td>1 byte count calibration curves</td>
+            <td>= 27</td>
+          </tr>
+          <tr>
+            <td><code>1A</code></td>
+            <td>1 byte calibration curve index</td>
+            <td>= 26</td>
+          </tr>
+          <tr>
+            <td><code>52 65 66 65 72 65 6E 63 65</code></td>
+            <td>selected calibration curve string</td>
+            <td>= &quot;Reference&quot;</td>
+          </tr>
+          <tr>
+            <td><strong>end RCP payload part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>C8</code></td>
+            <td>RCP checksum</td>
+            <td><a href="#13-rcp-checksum">see</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </li>
+  </ul>
+  <h2 id="211-rcp-set_fn-0x28-set-device-calibration-curve-by-index-1st-payload-byte">2.11 RCP SET_FN [0x28]: Set device
+    calibration curve by index (=1st payload byte)</h2>
+  <h3 id="2111-example-set-calibration-curve-index-to-">2.11.1 example set calibration curve index to ...</h3>
+  <pre class="hljs"><code><div>14:45:52.923 -&gt; 01 28 01 00 14 3C
+                [RCP_START + SET_FN_REQ + payloadsize + payload + CS]
+
+14:45:53.261 &lt;- 01 68 00 00 69
+                [RCP_START + SET_FN_CNF + payloadsize + CS]
+
+14:45:53.264 &lt;- 01 A8 01 00 14 BC
+                [RCP_START + SET_FN_IND + payloadsize + payload + CS]
+</div></code></pre>
+  <ul>
+    <li>
+      <p>explanation of request SET_FN_REQ :</p>
+      <table>
+        <thead>
+          <tr>
+            <th>data (string marked by &quot;&quot;)</th>
+            <th>function</th>
+            <th>additional note</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>01</code></td>
+            <td><a href="#11-abbreviations">RCP_START</a></td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><code>28</code></td>
+            <td>SET_FN_REQ</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>01 00</code></td>
+            <td>payloadsize (LSB first) = 1</td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><strong>start RCP payload part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>1A</code></td>
+            <td>1 byte calibration curve index</td>
+            <td>= 20 : on this device ^ 'Reference'</td>
+          </tr>
+          <tr>
+            <td><strong>end RCP payload part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>3C</code></td>
+            <td>RCP checksum</td>
+            <td><a href="#13-rcp-checksum">see</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </li>
+    <li>
+      <p>explanation of response SET_FN_IND :</p>
+      <table>
+        <thead>
+          <tr>
+            <th>data (string marked by &quot;&quot;)</th>
+            <th>function</th>
+            <th>additional note</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>01</code></td>
+            <td><a href="#11-abbreviations">RCP_START</a></td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><code>A8</code></td>
+            <td>SET_FN_IND</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>01 00</code></td>
+            <td>payloadsize (LSB first) = 1</td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><strong>start RCP payload part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>14</code></td>
+            <td>1 byte calibration curve index</td>
+            <td>= 20 : on this device ^ 'Reference'</td>
+          </tr>
+          <tr>
+            <td><strong>end RCP payload part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>BC</code></td>
+            <td>RCP checksum</td>
+            <td><a href="#13-rcp-checksum">see</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </li>
+  </ul>
+  <h3 id="2112-example-set-function-to-value-out-of-range-causes-error-message">2.11.2 example set function to value out
+    of range causes error message</h3>
+  <pre class="hljs"><code><div>    ...
+</div></code></pre>
+  <h2 id="212-rcp-get_snname-09-hex--get-device-sensor-name-string--nrofsensfncidx-and-string">2.12 RCP GET_SNNAME
+    <code>09</code> (hex) : Get device sensor name (string) : NrOfSens,FncIdx and string</h2>
+  <p>optional get string in selected language by 1st payload byte and 2nd byte as custom index instead of actual
+    selected optional get string in selected language by 1st payload byte</p>
+  <h3 id="2121-example-get-actual-sensor-in-active-language">2.12.1 example get actual sensor in active language</h3>
+  <pre class="hljs"><code><div>15:01:47.804 -&gt; 01 09 00 00 08
+                [RCP_START + GET_SNNAME_REQ + payloadsize + CS]
+                    
+15:01:48.112 &lt;- 01 49 00 00 48
+                [RCP_START + GET_SNNAME_CNF + payloadsize + CS]
+
+15:01:48.119 &lt;- 01 89 05 00 01 1B 46 53 33 B1
+                [RCP_START + GET_SNNAME_IND + payloadsize + payload + CS]
+</div></code></pre>
+  <ul>
+    <li>
+      <p>explanation of response GET_SNNAME_IND :</p>
+      <table>
+        <thead>
+          <tr>
+            <th>data (string marked by &quot;&quot;)</th>
+            <th>function</th>
+            <th>additional note</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>01</code></td>
+            <td><a href="#11-abbreviations">RCP_START</a></td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><code>89</code></td>
+            <td>GET_SNNAME_IND</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>05 00</code></td>
+            <td>payloadsize (LSB first) = 5</td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><strong>start RCP payload part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>01</code></td>
+            <td>NrOfSens = 1</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>1B</code></td>
+            <td>sensor = 27 (curve index)</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>46 53 33</code></td>
+            <td>3 byte in this case</td>
+            <td>= &quot;FS3&quot;</td>
+          </tr>
+          <tr>
+            <td><strong>end RCP payload part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>B1</code></td>
+            <td>RCP checksum</td>
+            <td><a href="#13-rcp-checksum">see</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </li>
+  </ul>
+  <h3 id="2122-example-get-actual-sensor-in-given-language">2.12.2 example get actual sensor in given language</h3>
+  <pre class="hljs"><code><div>15:15:35.826 -&gt; 01 09 01 00 01 08
+                [RCP_START + GET_SNNAME_REQ + payloadsize + payload +CS]
+
+15:15:36.122 &lt;- 01 49 00 00 48
+                [RCP_START + GET_SNNAME_CNF + payloadsize + CS]
+
+15:15:36.123 &lt;- 01 89 05 00 01 1B 46 53 33 B1
+                [RCP_START + GET_SNNAME_IND + payloadsize + payload +CS]
+</div></code></pre>
+  <ul>
+    <li>
+      <p>explanation of request GET_SNNAME_REQ :</p>
+      <table>
+        <thead>
+          <tr>
+            <th>data (string marked by &quot;&quot;)</th>
+            <th>function</th>
+            <th>additional note</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>01</code></td>
+            <td><a href="#11-abbreviations">RCP_START</a></td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><code>09</code></td>
+            <td>GET_SNNAME_REQ</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>01 00</code></td>
+            <td>payloadsize (LSB first) = 1</td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><strong>start RCP payload part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>01</code></td>
+            <td>language index = 1</td>
+            <td>in this case 1 = 'en' means english</td>
+          </tr>
+          <tr>
+            <td><strong>end RCP payload part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>08</code></td>
+            <td>RCP checksum</td>
+            <td><a href="#13-rcp-checksum">see</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </li>
+    <li>
+      <p>explanation of response GET_SNNAME_IND :</p>
+      <table>
+        <thead>
+          <tr>
+            <th>data (string marked by &quot;&quot;)</th>
+            <th>function</th>
+            <th>additional note</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>01</code></td>
+            <td><a href="#11-abbreviations">RCP_START</a></td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><code>89</code></td>
+            <td>GET_SNNAME_IND</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>05 00</code></td>
+            <td>payloadsize (LSB first) = 5</td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><strong>start RCP payload part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>01</code></td>
+            <td>NrOfSens = 1</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>1B</code></td>
+            <td>sensor = 27 (curve index)</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>46 53 33</code></td>
+            <td>3 byte in this case</td>
+            <td>= &quot;FS3&quot;</td>
+          </tr>
+          <tr>
+            <td><strong>end RCP payload part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>B1</code></td>
+            <td>RCP checksum</td>
+            <td><a href="#13-rcp-checksum">see</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </li>
+  </ul>
+  <h3 id="2123-example-get-different-sensor-in-given-language">2.12.3 example get different sensor in given language
+  </h3>
+  <pre class="hljs"><code><div>...
+</div></code></pre>
+  <h2 id="213-rcp-get_fnarray-0a-hex--get-device-function-array-of-avaliable-functions">2.13 RCP GET_FNARRAY
+    <code>0A</code> (hex) : Get device function array of avaliable functions</h2>
+  <p>where in the response message the 1st byte contains NrOfFn, 2nd byte - active FncIdx</p>
+  <h3 id="2131-example">2.13.1 example</h3>
+  <pre class="hljs"><code><div>15:22:33.490 -&gt; 01 0A 00 00 0B
+                [RCP_START + GET_FNARRAY_REQ + payloadsize + CS]
+
+15:22:33.788 -&gt; 01 4A 00 00 4B
+                [RCP_START + GET_FNARRAY_CNF + payloadsize + CS]
+
+15:22:33.848 &lt;- 01 8A 1E 00 1B 14 1B 00 01 02 03 04 05 06 07 08 09 0A 0B 
+                0C 0D 0E 0F 10 11 12 13 14 15 16 17 18 19 1A 9A
+                [RCP_START + GET_FNARRAY_IND + payloadsize + payload + CS]
+</div></code></pre>
+  <ul>
+    <li>
+      <p>explanation of response GET_FNARRAY_IND :</p>
+      <table>
+        <thead>
+          <tr>
+            <th>data (string marked by &quot;&quot;)</th>
+            <th>function</th>
+            <th>additional note</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>01</code></td>
+            <td><a href="#11-abbreviations">RCP_START</a></td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><code>8A</code></td>
+            <td>GET_FNARRAY_IND</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>1E 00</code></td>
+            <td>payloadsize (LSB first) = 30</td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><strong>start RCP payload part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>1B</code></td>
+            <td>= 27</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>14</code></td>
+            <td>= 20</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>1B</code></td>
+            <td>= 27</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F 10 11 12 13 14 15 16 17 18 19 1A</code></td>
+            <td>27 bytes in this case</td>
+            <td>= Byte Array of avaliable Calibration Curves</td>
+          </tr>
+          <tr>
+            <td><strong>end RCP payload part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>9A</code></td>
+            <td>RCP checksum</td>
+            <td><a href="#13-rcp-checksum">see</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </li>
+  </ul>
+  <h2 id="214-rcp-get_snarray-0b-hex--get-device-sensors-array-of-avaliable-sensors">2.14 RCP GET_SNARRAY
+    <code>0B</code> (hex) : Get device sensors array of avaliable sensors</h2>
+  <h3 id="2141-example-get-sensor-array-in-active-language">2.14.1 example get sensor array in active language</h3>
+  <pre class="hljs"><code><div>15:29:28.065 -&gt; 01 0B 00 00 0A
+                [RCP_START + GET_SNARRAY_REQ + payloadsize + CS]
+
+15:29:28.400 &lt;- 01 4B 00 00 4A
+                [RCP_START + GET_SNARRAY_CNF + payloadsize + CS]
+
+15:29:28.453 &lt;- 01 8B 16 00 1B 14 1B 00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F 10 11 12 9B
+                [RCP_START + GET_SNARRAY_IND + payloadsize + payload + CS]
+</div></code></pre>
+  <ul>
+    <li>
+      <p>explanation of response GET_SNARRAY_IND :</p>
+      <table>
+        <thead>
+          <tr>
+            <th>data (string marked by &quot;&quot;)</th>
+            <th>function</th>
+            <th>additional note</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>01</code></td>
+            <td><a href="#11-abbreviations">RCP_START</a></td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><code>8B</code></td>
+            <td>GET_SNARRAY_IND</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>16 00</code></td>
+            <td>payloadsize (LSB first) = 22</td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><strong>start RCP payload part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>1B</code></td>
+            <td>= 27</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>14</code></td>
+            <td>= 20</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>1B</code></td>
+            <td>= 27</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F 10 11 12</code></td>
+            <td>27 bytes in this case</td>
+            <td>= Byte Array of avaliable Calibration Curves</td>
+          </tr>
+          <tr>
+            <td><strong>end RCP payload part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>9A</code></td>
+            <td>RCP checksum</td>
+            <td><a href="#13-rcp-checksum">see</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </li>
+  </ul>
+  <h3 id="2142-example-get-sensor-array-in-given-language">2.14.2 example get sensor array in given language</h3>
+  <pre class="hljs"><code><div></div></code></pre>
+  <h2 id="215-rcp-get_deviceinfo-0c-hex--get-device-info-structure">2.15 RCP GET_DEVICEINFO <code>0C</code> (hex) : Get
+    device info structure</h2>
+  <p>!!! subcommands by 1st byte are in development</p>
+  <h3 id="2151-example">2.15.1 example</h3>
+  <pre class="hljs"><code><div>15:35:53.617 -&gt; 01 0C 00 00 0D
+                [RCP_START + GET_DEVICEINFO_REQ + payloadsize + CS]
+
+15:35:53.957 &lt;- 01 4C 00 00 4D
+                [RCP_START + GET_DEVICEINFO_CNF + payloadsize + CS]
+
+15:35:53.960 &lt;- 01 8C 60 00 20 20 32 2E 33 30 31 00 68 75 6D 69 6D 65
+                74 65 72 20 20 20 33 31 39 34 00 4B 57 D6 C1 54 31 64 
+                66 66 61 66 31 00 00 00 00 00 00 00 00 00 46 53 33 5F 
+                55 53 42 5F 54 45 53 54 00 00 00 00 00 00 00 00 00 00
+                00 00 00 00 00 00 00 00 00 00 0A 00 07 1B 14 01 1B 04
+                03 01 00 00 07 64 C9 51 1E 0F 22
+                [RCP_START + GET_DEVICEINFO_IND + payloadsize + payload + CS]
+</div></code></pre>
+  <ul>
+    <li>
+      <p>explanation of response GET_DEVICEINFO_IND :</p>
+      <table>
+        <thead>
+          <tr>
+            <th>data (string marked by &quot;&quot;)</th>
+            <th>function</th>
+            <th>additional note</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>01</code></td>
+            <td><a href="#11-abbreviations">RCP_START</a></td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><code>8C</code></td>
+            <td>GET_DEVICEINFO_IND</td>
+            <td>indication of GET_DEVICEINFO_REQ</td>
+          </tr>
+          <tr>
+            <td><code>60 00 </code></td>
+            <td>payloadsize (LSB first) = 96</td>
+            <td><a href="#12-rcp-structure">see</a></td>
+          </tr>
+          <tr>
+            <td><strong>start RCP payload part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>20 20 32 2E 33 30 31 00</code></td>
+            <td>7 bytes revision, string</td>
+            <td>= &quot; 2.301&quot; + 00</td>
+          </tr>
+          <tr>
+            <td><code>68 75 6D 69 6D 65 74 65 72 20 20 20 33 31 39 34 00</code></td>
+            <td>17 byte serialnumber, string</td>
+            <td>= &quot;humimeter 3194&quot; + 00</td>
+          </tr>
+          <tr>
+            <td><code>4B</code></td>
+            <td>1 byte MCU signature ='K'</td>
+            <td><a href="#14-one-byte-mcu-signature">see</a></td>
+          </tr>
+          <tr>
+            <td><code>57 D6 C1 54</code></td>
+            <td>4 bytes DeviceID / 32bit (LE)</td>
+            <td>= 0x54C1D657</td>
+          </tr>
+          <tr>
+            <td><code>31 64 66 66 61 66 31 00 00 00 00 00 00 00 00 00</code></td>
+            <td>16 byte string, git-hash</td>
+            <td>= &quot;1dffaf1&quot; + 00 ( x 9)</td>
+          </tr>
+          <tr>
+            <td>
+              <code>46 53 33 5F 55 53 42 5F 54 45 53 54 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00</code>
+            </td>
+            <td>32 byte string, m2h name</td>
+            <td>&quot;FS3_USB_TEST&quot; filled up with 0x00</td>
+          </tr>
+          <tr>
+            <td><code>0A</code></td>
+            <td>1 byte sNrOfLanguages</td>
+            <td>= 10 : default on most devives</td>
+          </tr>
+          <tr>
+            <td><code>00</code></td>
+            <td>1 byte dLanguage act.language index</td>
+            <td>= 0 : in this case 'deutsch'</td>
+          </tr>
+          <tr>
+            <td><code>07</code></td>
+            <td>1 byte sNrOfCheckFunctions</td>
+            <td>= 7</td>
+          </tr>
+          <tr>
+            <td><code>1B</code></td>
+            <td>1 byte sNrOfFunctions</td>
+            <td>= 27</td>
+          </tr>
+          <tr>
+            <td><code>14</code></td>
+            <td>1 byte active calibration curve</td>
+            <td>= 20</td>
+          </tr>
+          <tr>
+            <td><code>01</code></td>
+            <td>1 byte sNrOfSensors</td>
+            <td>= 1 : number of supported sensors</td>
+          </tr>
+          <tr>
+            <td><code>1B</code></td>
+            <td>1 byte dSensor</td>
+            <td>= 27 : NrOfFunctions + act.sensor index</td>
+          </tr>
+          <tr>
+            <td><code>04</code></td>
+            <td>1 byte sMaxNrOfFncs</td>
+            <td>= 4</td>
+          </tr>
+          <tr>
+            <td><code>03</code></td>
+            <td>1 byte sMaxNrOfSens</td>
+            <td>= 3</td>
+          </tr>
+          <tr>
+            <td><code>01</code></td>
+            <td>1 byte sMaxOfModes</td>
+            <td>= 1</td>
+          </tr>
+          <tr>
+            <td><code>00</code></td>
+            <td>1 byte dUserLevel</td>
+            <td>= 0</td>
+          </tr>
+          <tr>
+            <td><code>00</code></td>
+            <td>1 byte IsAdmin</td>
+            <td>= 0 : Admin level (0, 1 or 2)</td>
+          </tr>
+          <tr>
+            <td><code>07</code></td>
+            <td>1 byte BTStatus</td>
+            <td>= 7 : <a href="#15-btstatus">see</a></td>
+          </tr>
+          <tr>
+            <td><code>64</code></td>
+            <td>1 byte Battery level in percent</td>
+            <td>= 100 % : range 0-100%</td>
+          </tr>
+          <tr>
+            <td><code>C9 51</code></td>
+            <td>2 byte / int16 LE Battery Level</td>
+            <td>= 20937 / 4096 = 5.112 V</td>
+          </tr>
+          <tr>
+            <td><code>1E</code></td>
+            <td>1 byte max display contrast</td>
+            <td>= 30</td>
+          </tr>
+          <tr>
+            <td><code>0F</code></td>
+            <td>1 byte display contrast</td>
+            <td>= 15 : range 0-max display contrast</td>
+          </tr>
+          <tr>
+            <td><strong>end RCP payload part</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>22</code></td>
+            <td>RCP checksum</td>
+            <td><a href="#13-rcp-checksum">see</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </li>
+  </ul>
+  <h2 id="216-get_lstidx-0d-hex--get-lstidxlstidxarr-m2h-parameterssettings-sorted-in-plstidx">2.16 GET_LSTIDX
+    <code>0D</code> (hex) : Get LstIdx/LstIdxArr (m2h-parameters/settings) sorted in pLstIdx</h2>
+  <p>!!! subcommands by 1st byte are in development</p>
+  <h3 id="2161-example--to-be-documented-later">2.16.1 example : ⏳to be documented later</h3>
+  <pre class="hljs"><code><div>    [RCP_START + GET_LSTIDX_REQ + payloadsize + CS]
+    [RCP_START + GET_LSTIDX_CNF + payloadsize + CS]
+    [RCP_START + GET_LSTIDX_INF + payloadsize +payload +  CS]
+</div></code></pre>
+  <h2 id="217-set_lstidx-2d-hex--set-lstidxlstidxarr-m2h-parameterssettings-sorted-in-plstidx">2.17 SET_LSTIDX
+    <code>2D</code> (hex) : set LstIdx/LstIdxArr (m2h-parameters/settings) sorted in pLstIdx</h2>
+  <p>the 1st byte contains the index and 2nd byte contains the value</p>
+  <h3 id="2171-example--to-be-documented-later">2.17.1 example : ⏳to be documented later</h3>
+  <pre class="hljs"><code><div>    [RCP_START + SET_LSTIDX_REQ + payloadsize + CS]
+    [RCP_START + SET_LSTIDX_CNF + payloadsize + CS]
+    [RCP_START + SET_LSTIDX_INF + payloadsize +payload +  CS]
+</div></code></pre>
+  <h2 id="218-get_vars-0e-hex--get-m2h-variable-var-or-the-whole-var-array-via-sorted-pvars">2.18 GET_VARS
+    <code>0E</code> (hex) : Get m2h-variable Var or the whole Var-Array via sorted pVars</h2>
+  <p>or only a single value if payload-size = 1</p>
+  <h3 id="2181-example--to-be-documented-later">2.18.1 example : ⏳to be documented later</h3>
+  <pre class="hljs"><code><div>    [RCP_START + GET_VARS_REQ + payloadsize + CS]
+    [RCP_START + GET_VARS_CNF + payloadsize + CS]
+    [RCP_START + GET_VARS_INF + payloadsize + payload + CS]
+</div></code></pre>
+  <br>
+  <h1 id="3-cli-protocol-means-command-line-interface">3 CLI Protocol (means Command Line Interface)</h1>
+  <p>This is the legacy protocol for communicating with HMC1 and HMC2 sensor devices.<br>
+    It is ASCII based and also uses some control caracters like:</p>
+  <table>
+    <thead>
+      <tr>
+        <th>abbreviation</th>
+        <th>description</th>
+        <th>hexadecimal</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>&lt;SOH&gt;</td>
+        <td>Start of Heading</td>
+        <td><code>0x01</code></td>
+      </tr>
+      <tr>
+        <td>&lt;STX&gt;</td>
+        <td>Start of Text</td>
+        <td><code>0x02</code></td>
+      </tr>
+      <tr>
+        <td>&lt;ENQ&gt;</td>
+        <td>Enquiry</td>
+        <td><code>0x05</code></td>
+      </tr>
+      <tr>
+        <td>&lt;\t&gt;</td>
+        <td>Tabulator</td>
+        <td><code>0x09</code></td>
+      </tr>
+      <tr>
+        <td>&lt;\n&gt;</td>
+        <td>Line Feed</td>
+        <td><code>0x0A</code></td>
+      </tr>
+      <tr>
+        <td>&lt;\r&gt;</td>
+        <td>Carriage Return</td>
+        <td><code>0x0D</code></td>
+      </tr>
+    </tbody>
+  </table>
+  <p>Command responds are normally introduced by a Tag-marker that is followed by
+    a value. The messages are generally secured by a checksum.</p>
+  <p>A host-&gt;device command introduced by '&amp;' character also selects the used uart for commands - specially for
+    uarts that not the default command interfaces (i.e bluetooth). The default uart (normally usb-uart) is selected
+    after power up.</p>
+  <h2 id="31-cli-checksum-calculation">3.1 CLI checksum calculation</h2>
+  <p>The checksum is stored in word (16 bit).<br>
+    To calculate it you have to acummulate all character (bytes) of your command line to send (or receive) exept the
+    checksum and its tag '&amp;T' ('&amp;C' only on LF-TD devices). Afterwards XOR the sum with FFFF.</p>
+  <h2 id="32-cli-ping-short--without-serialnumber">3.2 CLI Ping short '&amp;' (without Serialnumber)</h2>
+  <h3 id="321-example--hmc2-in-cli-mode--bluetooth-and-uart">3.2.1 example : hmc2 in CLI-Mode @ Bluetooth and UART</h3>
+  <pre class="hljs"><code><div>14:45:42.622 -&gt; 26
+                &amp; 
+14:45:42.937 &lt;- 26 25
+                &amp;
+</div></code></pre>
+  <ul>
+    <li>hmc2 in RCP-Mode @ Bluetooth and UART</li>
+  </ul>
+  <pre class="hljs"><code><div>14:45:42.622 -&gt; 26
+                &amp; 
+xx:xx:xx.xxx : no response from hmc !
+</div></code></pre>
+  <h2 id="33-cli-command-measure-short-m">3.3. CLI Command Measure short '&amp;m'</h2>
+  <h3 id="331-example--amp500_m6---device-with-log_seriennr-startstring--sn--">3.3.1 example @ AMP500_M6 ( = device with
+    LOG_SERIENNR Startstring : &quot;SN: &quot; )</h3>
+  <pre class="hljs"><code><div>10:14:51.293 -&gt; 26 6D
+                &quot;&amp;m&quot;
+
+10:14:51.570 &lt;- 26 6D
+                &quot;&amp;m&quot;
+
+10:14:51.630 &lt;- 26 53 53 4E 3A 20 65 6D 63 6F 20 20 20 20 20 20 20 20 34 34 30 35 09
+                26 46 20 32 2E 34 26 54 20 33 34 2E 30 B0 26 54 46 37 45 32 0D 0A
+                &quot;&amp;SSN: emco        4405&lt;\t&gt;&amp;F 2.4&amp;T 34.0°&amp;TF7E2&lt;\r&gt;&lt;\n&gt;&quot;
+</div></code></pre>
+  <ul>
+    <li>
+      <p>explanation of response from <code>&quot;&amp;m&quot;</code> :</p>
+      <table>
+        <thead>
+          <tr>
+            <th>string (marked by &quot;&quot;)</th>
+            <th>function</th>
+            <th>additional note</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>&quot;&amp;S&quot;</code></td>
+            <td>marking tag serialnumber</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>&quot;SN: &quot;</code></td>
+            <td>LOG_SERIENNR Startstring</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>&quot;emco        4405&quot;</code></td>
+            <td>device serialnumber</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>&quot;&lt;\t&gt;&quot;</code></td>
+            <td>tabulator</td>
+            <td>marks the end of serialnumber-tag</td>
+          </tr>
+          <tr>
+            <td><code>&quot;&amp;F 2.4&quot;</code></td>
+            <td>tag F : moisture level</td>
+            <td>decimal string value like on display</td>
+          </tr>
+          <tr>
+            <td><code>&quot;&amp;T 34.0°&quot;</code></td>
+            <td>tag T : temperature</td>
+            <td>decimal string value + unit like on display</td>
+          </tr>
+          <tr>
+            <td><code>&quot;&amp;TF7E2&quot;</code></td>
+            <td>tag T : cli checksum in hex</td>
+            <td><a href="#31-cli-checksum-calculation">see</a></td>
+          </tr>
+          <tr>
+            <td><code>&quot;&lt;\r&gt;&lt;\n&gt;&quot;</code></td>
+            <td>end of line/message</td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+    </li>
+  </ul>
+  <h2 id="34-cli-command-measure-long-m">3.4. CLI Command Measure long '&amp;M'</h2>
+  <p>! note that the tags and values vary on different devices !</p>
+  <h3 id="341-example--amp500_m6---device-with-log_seriennr-startstring--sn--">3.4.1 example @ AMP500_M6 ( = device with
+    LOG_SERIENNR Startstring : &quot;SN: &quot; )</h3>
+  <pre class="hljs"><code><div>10:14:51.293 -&gt; 26 6D
+                &quot;&amp;M&quot;
+
+10:14:51.570 &lt;- 26 4D
+                &quot;&amp;M&quot;
+                [echoed command] : this will be not part of the checksum !
+
+10:14:51.630 &lt;- 26 53 53 4E 3A 20 65 6D 63 6F 20 20 20 20 20 20 20 20 34 34 30 35 09
+                26 46 20 32 2E 34 26 54 20 33 34 2E 30 B0 26 44 32 36 2E 30 35 2E 32
+                36 20 31 35 3A 31 34 3A 32 33 26 58 41 50 35 30 30 2D 4D 36 26 6E 31 
+                34 26 4E 52 65 66 65 72 65 6E 7A 26 54 45 44 32 31 0D 0A
+                &quot;&amp;SSN: emco        4405&lt;\t&gt;&amp;F 2.4&amp;T 34.0°&amp;D26.05.26 15:14:23&amp;XAP500-M6
+                &amp;n14&amp;NReferenz&amp;TED21&lt;\r&gt;&lt;\n&gt;&quot;
+</div></code></pre>
+  <ul>
+    <li>
+      <p>explanation of response from <code>&quot;&amp;M&quot;</code> :</p>
+      <table>
+        <thead>
+          <tr>
+            <th>string (marked by &quot;&quot;)</th>
+            <th>function</th>
+            <th>additional note</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>&quot;&amp;S&quot;</code></td>
+            <td>marking tag serialnumber</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>&quot;SN: &quot;</code></td>
+            <td>LOG_SERIENNR Startstring</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>&quot;emco        4405&quot;</code></td>
+            <td>device serialnumber</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>&quot;&lt;\t&gt;&quot;</code></td>
+            <td>tabulator</td>
+            <td>marks the end of serialnumber-tag</td>
+          </tr>
+          <tr>
+            <td><code>&quot;&amp;F 2.4&quot;</code></td>
+            <td>tag F : moisture level</td>
+            <td>decimal string value like on display</td>
+          </tr>
+          <tr>
+            <td><code>&quot;&amp;T 34.0°&quot;</code></td>
+            <td>tag T : temperature</td>
+            <td>decimal string value + unit like on display</td>
+          </tr>
+          <tr>
+            <td><code>&quot;&amp;D26.05.26 15:14:23&quot;</code></td>
+            <td>tag D : timestamp string</td>
+            <td>independent from device language</td>
+          </tr>
+          <tr>
+            <td><code>&quot;&amp;XAP500-M6&quot;</code></td>
+            <td>tag X : devicename string</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><code>&quot;&amp;n14&quot;</code></td>
+            <td>tag n : CC-index in hex</td>
+            <td>for active calibration curve</td>
+          </tr>
+          <tr>
+            <td><code>&quot;&amp;NReferenz&quot;</code></td>
+            <td>tag N : CC-name</td>
+            <td>for active calibration curve</td>
+          </tr>
+          <tr>
+            <td><code>&quot;&amp;TED21&quot;</code></td>
+            <td>tag T : cli checksum in hex</td>
+            <td><a href="#31-cli-checksum-calculation">see</a></td>
+          </tr>
+          <tr>
+            <td><code>&quot;&lt;\r&gt;&lt;\n&gt;&quot;</code></td>
+            <td>end of line/message</td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+    </li>
+  </ul>
+  <h2 id="4-table-of-contents">4. Table of Contents</h2>
+  <!-- TOC -->
+  <ul>
+    <li><a href="#rcp-protocol-command-interface">RCP Protocol Command Interface</a>
+      <ul>
+        <li><a href="#history-">History</a></li>
+        <li><a href="#requirements-">Requirements</a></li>
+        <li><a href="#supported-commands-_">Supported Commands ✅&gt;_</a></li>
+        <li><a href="#future-commands-_">Future Commands 🔮&gt;_</a></li>
+        <li><a href="#1-general">1. General</a>
+          <ul>
+            <li><a href="#11-abbreviations">1.1 Abbreviations</a></li>
+            <li><a href="#12-rcp-structure">1.2 RCP Structure</a></li>
+            <li><a href="#13-rcp-checksum">1.3 RCP Checksum</a></li>
+            <li><a href="#14-one-byte-mcu-signature">1.4 one byte MCU signature</a></li>
+            <li><a href="#15-btstatus">1.5 BTStatus</a></li>
+            <li><a href="#16-language-codes">1.6 Language codes</a>
+              <ul>
+                <li><a href="#161-language-code-array">1.6.1 Language code Array</a></li>
+              </ul>
+            </li>
+            <li><a href="#17-timedate-formats-in-protocols-">1.7 Time/Date formats in protocols</a></li>
+            <li><a href="#171-unix-timestamp-unsigned-32-bit-le">1.7.1 Unix Timestamp unsigned 32 bit LE</a></li>
+            <li><a href="#172-short-timestamp-string">1.7.2 short Timestamp string</a></li>
+          </ul>
+        </li>
+        <li><a href="#2-rcp-commands-_">2. RCP Commands &gt;_</a>
+          <ul>
+            <li><a href="#21-rcp-ping_req-00-hex--fast-connection-test-or-protocol-detection">2.1 RCP PING_REQ 00 hex :
+                fast connection test or protocol detection</a>
+              <ul>
+                <li><a href="#211-rcp-ping-short---fast-connection-test-without-serial-number">2.1.1 RCP Protocol ping
+                    short - fast connection test without serial number</a></li>
+                <li><a href="#212-rcp-ping-long---detection-with-serial-number-ping----ping--">2.1.2 RCP Protocol ping
+                    long - detection with serial number Ping + '%' / Ping + '&amp;&amp;%'</a></li>
+              </ul>
+            </li>
+            <li><a href="#22-rcp-get_status_req-01-hex--only-responses---no-function-implemented-yet">2.2 RCP
+                GET_STATUS_REQ 01 hex : only responses - no function implemented yet</a>
+              <ul>
+                <li><a href="#221-example-with-payloadsize0">2.2.1 example get different sensor in given language</a>
+                </li>
+              </ul>
+            </li>
+            <li>[2.3 RCP SYSCMD_REQ 20 hex : System command with sub-commands]
+              (#23-rcp-syscmd_req-20-hex--system-command-with-sub-commands)
+              <ul>
+                <li><a href="#231-rcpsubsyscmdreset-00-hex--hard-reset-of-hmc-via-watchdog">2.3.1 RcpSubSysCmdReset 00
+                    hex : Hard Reset of HMC via watchdog</a>
+                  <ul>
+                    <li><a href="#2311-example">2.3.1.1 example:</a></li>
+                  </ul>
+                </li>
+                <li><a href="#232-rcpsubsyscmdpoweroff-01-hex--power-off-hmc-same-as-pressing-power-button">2.3.2
+                    RcpSubSysCmdPowerOff 01 hex : Power off HMC same as pressing power-button</a>
+                  <ul>
+                    <li><a href="#2321-working-example---device-with-sleepmode">2.3.2.1 working example - device with
+                        Sleepmode:</a></li>
+                    <li><a href="#2322-not-working-example---device-without-sleepmode">2.3.2.2 not working example -
+                        device without Sleepmode</a></li>
+                  </ul>
+                </li>
+                <li><a href="#233-rcpsubsyscmdcontrast-02-hex--set-display-contrast-of-hmc">2.3.3 RcpSubSysCmdContrast
+                    02 hex : set display contrast of HMC</a>
+                  <ul>
+                    <li><a href="#2331-example-set-contrast-to-7">2.3.3.1 example set contrast to 7:</a></li>
+                    <li><a href="#2332-example-set-contrast-to-15">2.3.3.2 example set contrast to 17:</a></li>
+                  </ul>
+                </li>
+                <li><a href="#234-rcpsubsyscmdadjust-03-hex--run-adjust-on-hmc">2.3.4 RcpSubSysCmdAdjust 03 hex : run
+                    adjust on HMC</a>
+                  <ul>
+                    <li><a href="#2341-example-with-timeout--error">2.3.4.1 example with timeout + error:</a></li>
+                    <li><a href="#2342-example-with-no-error">2.3.4.2 example with no error:</a></li>
+                  </ul>
+                </li>
+                <li><a href="#235-rcpsubsyscmdexitlist-04-hex">2.3.5 RcpSubSysCmdExitList 04 hex : exit from lists or
+                    adjust menues</a>
+                  <ul>
+                    <li><a href="#2351-example">2.3.5.1 example</a></li>
+                  </ul>
+                </li>
+                <li><a href="#236-all-other-rcsubsys-commands-05-ff-hex--no-respond-from-hmc">2.3.6 all other
+                    RcSubSys-commands [0x05-0xff] : no respond from HMC</a></li>
+              </ul>
+            </li>
+            <li><a href="#24-rcp-set_cmdmode-22-hex--set-device-command-mode">2.4 RCP SET_CMDMODE 22 hex : Set device
+                command-mode</a>
+              <ul>
+                <li><a href="#241-example--set-to-cli-mode">2.4.1 example : set to CLI mode</a></li>
+                <li><a href="#242-example--set-to-rcp-mode---mostly-you-have-to-send-the-command-two-times">2.4.2
+                    example : set to RCP mode - mostly you have to send the command two times</a></li>
+              </ul>
+            </li>
+            <li><a href="#25-rcp-get_measurement-03-hex--get-device-measurement-extended-string">2.5 RCP GET_MEASUREMENT
+                03 hex : Get device measurement extended string</a>
+              <ul>
+                <li><a
+                    href="#251-example-with-payloadsize0--amp500_m6---device-with-log_seriennr-startstring--sn---">2.5.1
+                    example with payloadsize=0 @ AMP500_M6 = device with LOG_SERIENNR Startstring : &quot;SN: &quot;
+                    :</a></li>
+                <li><a href="#252-example-with-payloadsize0--fs3-device-">2.5.2 example with payloadsize=0 @ FS3 Device
+                    :</a></li>
+              </ul>
+            </li>
+            <li><a href="#26-rcp-get_language-04-hex--get-device-language-array--device-language">2.6 RCP GET_LANGUAGE
+                04 hex : Get device language array + device language</a>
+              <ul>
+                <li><a href="#261-example-with-payloadsize0-on-fs3-device-">2.6.1 example with payloadsize=0 on FS3
+                    Device :</a></li>
+              </ul>
+            </li>
+            <li><a href="#27-rcp-set_language-24-hex--set-device-device-language">2.7 RCP SET_LANGUAGE 24 hex : Set
+                device device language</a>
+              <ul>
+                <li><a href="#271-example">2.7.1 example</a></li>
+              </ul>
+            </li>
+            <li><a href="#28-rcp-get_datetime-06-hex--get-date--time-as-unix-timestamp-and-string">2.8 RCP GET_DATETIME
+                06 hex : Get date + time as unix-timestamp and string</a>
+              <ul>
+                <li><a href="#281-example">2.8.1 example</a></li>
+              </ul>
+            </li>
+            <li><a href="#9-rcp-set_datetime-26-hex--set-date--time-via-unix-timestamp-or-string">2.9 RCP SET_DATETIME
+                26 hex : Set date + time via unix-timestamp or string</a>
+              <ul>
+                <li><a href="#291-example-by-unix-timestamp">2.9.1 example by unix-timestamp</a></li>
+                <li><a href="#292-example-by-date--time-string">2.9.2 example by date + time string</a></li>
+              </ul>
+            </li>
+            <li><a href="#210-rcp-get_fnname-08-hex--get-device-calibration-curve-nroffnfncidx-and-string">2.10 RCP
+                GET_FNNAME 08 hex : Get device calibration curve: NrOfFn,FncIdx and string</a>
+              <ul>
+                <li><a href="#2101-example-get-active-calibration-curve-in-active-language">2.10.1 example get active
+                    calibration curve in active language</a></li>
+                <li><a href="#2102-example-get-active-calibration-curve-in-given-language">2.10.2 example get active
+                    calibration curve in given language</a></li>
+                <li><a href="#2103-example-get-different-calibration-curve-in-given-language">2.10.3 example get
+                    different calibration curve in given language</a></li>
+              </ul>
+            </li>
+            <li><a href="#211-rcp-set_fn-0x28-set-device-calibration-curve-by-index-1st-payload-byte">2.11 RCP SET_FN
+                [0x28]: Set device calibration curve by index =1st payload byte</a>
+              <ul>
+                <li><a href="#2111-example-set-calibration-curve-index-to-">2.11.1 example set calibration curve index
+                    to ...</a></li>
+                <li><a href="#2112-example-set-function-to-value-out-of-range-causes-error-message">2.11.2 example set
+                    function to value out of range ...</a></li>
+              </ul>
+            </li>
+            <li><a href="#212-rcp-get_snname-09-hex--get-device-sensor-name-string--nrofsensfncidx-and-string">2.12 RCP
+                GET_SNNAME 09 hex : Get device sensor name string : NrOfSens,FncIdx and string</a>
+              <ul>
+                <li><a href="#2121-example-get-actual-sensor-in-active-language">2.12.1 example get actual sensor in
+                    active language</a></li>
+                <li><a href="#2122-example-get-actual-sensor-in-given-language">2.12.2 example get actual sensor in
+                    given language</a></li>
+                <li><a href="#2123-example-get-different-sensor-in-given-language">2.12.3 example get different sensor
+                    in given language</a></li>
+              </ul>
+            </li>
+            <li><a href="#213-rcp-get_fnarray-0a-hex--get-device-function-array-of-avaliable-functions">2.13 RCP
+                GET_FNARRAY 0A hex : Get device function array of avaliable functions</a>
+              <ul>
+                <li><a href="#2131-example">2.13.1 example</a></li>
+              </ul>
+            </li>
+            <li><a href="#214-rcp-get_snarray-0b-hex--get-device-sensors-array-of-avaliable-sensors">2.14. RCP
+                GET_SNARRAY 0B hex : Get device sensors array of avaliable sensors</a>
+              <ul>
+                <li><a href="#2141-example-get-sensor-array-in-active-language">2.14.1 example get sensor array in
+                    active language</a></li>
+                <li><a href="#2142-example-get-sensor-array-in-given-language">2.14.2 example get sensor array in given
+                    language</a></li>
+              </ul>
+            </li>
+            <li><a href="#215-rcp-get_deviceinfo-0c-hex--get-device-info-structure">2.15 RCP GET_DEVICEINFO 0C hex : Get
+                device info structure</a>
+              <ul>
+                <li><a href="#2151-example">2.15.1 example</a></li>
+              </ul>
+            </li>
+            <li><a href="#216-get_lstidx-0d-hex--get-lstidxlstidxarr-m2h-parameterssettings-sorted-in-plstidx">2.16
+                GET_LSTIDX 0D hex : Get LstIdx/LstIdxArr m2h-parameters/settings sorted in pLstIdx</a>
+              <ul>
+                <li><a href="#2161-example--to-be-documented-later">2.16.1 example : to be documented later</a></li>
+              </ul>
+            </li>
+            <li><a href="#217-set_lstidx-2d-hex--set-lstidxlstidxarr-m2h-parameterssettings-sorted-in-plstidx">2.17
+                SET_LSTIDX 2D hex : set LstIdx/LstIdxArr m2h-parameters/settings sorted in pLstIdx</a>
+              <ul>
+                <li><a href="#2171-example--to-be-documented-later">2.17.1 example : to be documented later</a></li>
+              </ul>
+            </li>
+            <li><a href="#218-get_vars-0e-hex--get-m2h-variable-var-or-the-whole-var-array-via-sorted-pvars">2.18
+                GET_VARS 0E hex : Get m2h-variable Var or the whole Var-Array via sorted pVars</a>
+              <ul>
+                <li><a href="#2181-example--to-be-documented-later">2.18.1 example : to be documented later</a></li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+        <li><a href="#3-cli-protocol-means-command-line-interface">3 CLI Protocol (means Command Line Interface)</a>
+          <ul>
+            <li><a href="#31-cli-checksum-calculation">2.1 CLI checksum calculation</a></li>
+            <li><a href="#32-cli-ping-short--without-serialnumber">3.2 CLI Ping short '&amp;' without Serialnumber</a>
+              <ul>
+                <li><a href="#321-example--hmc2-in-cli-mode--bluetooth-and-uart">3.2.1 example : hmc2 in CLI-Mode @
+                    Bluetooth and UART</a></li>
+              </ul>
+            </li>
+            <li><a href="#33-cli-command-measure-short-m">3.3 CLI Command Measure short '&amp;m'</a>
+              <ul>
+                <li><a href="#331-example--amp500_m6---device-with-log_seriennr-startstring--sn--">3.3.1 example @
+                    AMP500_M6 = device with LOG_SERIENNR Startstring : &quot;SN: &quot;</a></li>
+              </ul>
+            </li>
+            <li><a href="#34-cli-command-measure-long-m">3.4 CLI Command Measure long '&amp;M'</a>
+              <ul>
+                <li><a href="#341-example--amp500_m6---device-with-log_seriennr-startstring--sn--">34.1. example @
+                    AMP500_M6 = device with LOG_SERIENNR Startstring : &quot;SN: &quot;</a></li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+        <li><a href="#4-table-of-contents">4 Table of Contents</a></li>
+      </ul>
+    </li>
+  </ul>
+  <!-- /TOC -->
+</body>
+
+</html>

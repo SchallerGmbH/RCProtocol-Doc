@@ -2,6 +2,8 @@
 
 HTerm is a terminal program for serial communication running on Windows and Linux.
 
+The software HTerm can be downloaded here : [www.der-hammer.info/terminal](https://www.der-hammer.info/terminal)
+
 goto back to -> [Main](./README.md) or [RCP-Protocol](./RCP-Protocol.md)
 
 ## Mainscreen 
