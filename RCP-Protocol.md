@@ -1,14 +1,15 @@
 # RCP Protocol (Command Interface) 
 
-**Version : 0.1** - ⚠️ 🚧 draft  
+**Version : 0.2** - ⚠️ 🚧 draft  
 
-**Date : 09.06.2026**
+**Date : 01.12.2026**
 
 ## History 📜
 
 | Version | Notes                         | Date       |
 |---------|-------------------------------|------------|
 |  0.1    | first release - ⚠️ 🚧 draft  | 09.06.2026 |
+|  0.2    | frame rules (1.2.1); GET_FNARRAY, GET_SNARRAY (new format), GET_DEVICEINFO (current structure, sub-commands), GET/SET_LSTIDX, GET_VARS documented; SET_FN error; new admin commands for calibration curves and sensors 0F, 10, 30, 11, 31, 32 (2.19 - 2.24) | 01.12.2026 |
 
 ## Requirements ⫶☰
 - fast 🚀
@@ -31,6 +32,7 @@
 - ✅ get battery / accumulator charge condition in 25% steps
 - ✅ remote Power Up - works on Uart only
 - ✅ remote Power Down - works on Uart only
+- ✅ read / write calibration curves and sensor curves, names and factory default - admin mode only, self-describing (2.19 - 2.24)
 
 ## Future Commands 🔮>_
 - ❌ starting of measurement (i.e. BMA)
@@ -98,6 +100,18 @@ There are four differerent message groups.
 - 2 byte length, 16 bit lsb first
 - n bytes payload, variable length - depends on command
 - 1 bytes checksum (xor, startvalue=0)
+
+### 1.2.1 Frame rules
+
+| rule                       | description                                                                          |
+|----------------------------|--------------------------------------------------------------------------------------|
+| max. payload               | 251 bytes (RX/TX buffer 256 bytes - 5 bytes overhead); a request with a larger length is dropped |
+| timeout                    | a frame is dropped if no byte is received for 500 ms                                 |
+| checksum error             | the frame is dropped, no answer                                                      |
+| one request at a time      | send the next request after the IND/ERR of the previous one (frames sent back-to-back are processed one after another since 01.12.2026) |
+| wrong payload size         | most commands answer only with the CNF (or nothing) - no IND/ERR                     |
+| unknown command            | no answer (debug firmware: echo of the request as IND)                               |
+| answer sequence            | ```REQ``` -> ```CNF``` -> ```IND``` (result) or ```ERR``` (error)                    |
 
 ## 1.3 RCP Checksum
 For calculating the RCP Checksum XOR all data from RCP_START to last payload byte with startvalue = 0
@@ -194,7 +208,7 @@ used format string : ```"dd.mm.yy HH:MM:SS"``` with CLI-Command ```"&M"``` or RC
 | ```06```  | GET_DATETIME           | get date+time as unix-timestamp and string | [2.8](#28-rcp-get_datetime-06-hex--get-date--time-as-unix-timestamp-and-string)
 | ```26```  | SET_DATETIME           | set date+time as unix-timestamp or string  | [2.9](#29-rcp-set_datetime-26-hex--set-date--time-via-unix-timestamp-or-string)
 | ```08```  | GET_FNNAME             | get device calibration curve               | [2.10](#210-rcp-get_fnname-08-hex--get-device-calibration-curve-nroffnfncidx-and-string)
-| ```28```  | SET_FN                 | set device calibration curve by index      | [2.11](#211-rcp-ping-short---fast-connection-test-without-serial-number)
+| ```28```  | SET_FN                 | set device calibration curve by index      | [2.11](#211-rcp-set_fn-0x28-set-device-calibration-curve-by-index-1st-payload-byte)
 | ```09```  | GET_SNNAME             |  Get device sensor name                    | [2.12](#212-rcp-get_snname-09-hex--get-device-sensor-name-string--nrofsensfncidx-and-string)
 | ```0A```  | GET_FNARRAY            | get array of avaliable functions           | [2.13](#213-rcp-get_fnarray-0a-hex--get-device-function-array-of-avaliable-functions)
 | ```0B```  | GET_SNARRAY             | get array of avaliable sensors            | [2.14](#214-rcp-get_snarray-0b-hex--get-device-sensors-array-of-avaliable-sensors)
@@ -202,6 +216,14 @@ used format string : ```"dd.mm.yy HH:MM:SS"``` with CLI-Command ```"&M"``` or RC
 | ```0D```  | GET_LSTIDX              | get m2h-parameters/settings               | [2.16](#216-get_lstidx-0d-hex--get-lstidxlstidxarr-m2h-parameterssettings-sorted-in-plstidx)
 | ```2D```  | SET_LSTIDX              | set m2h-parameters/settings               | [2.17](#217-set_lstidx-2d-hex--set-lstidxlstidxarr-m2h-parameterssettings-sorted-in-plstidx)
 | ```0E```  | GET_VARS                | get m2h-variables or array                | [2.18](#218-get_vars-0e-hex--get-m2h-variable-var-or-the-whole-var-array-via-sorted-pvars)
+| ```0F```  | GET_FNDESC              | 🔒 describe a calibration curve / sensor  | [2.19](#219-get_fndesc-0f-hex--describe-a-calibration-curve-or-sensor-admin)
+| ```10```  | GET_FNCURVE             | 🔒 get points of a sub-curve              | [2.20](#220-get_fncurve-10-hex--get-the-points-of-a-sub-curve-admin)
+| ```30```  | SET_FNCURVE             | 🔒 set points of a sub-curve              | [2.21](#221-set_fncurve-30-hex--set-the-points-of-a-sub-curve-admin)
+| ```11```  | GET_FNTEXT              | 🔒 get name of curve / sensor per language | [2.22](#222-get_fntext-11-hex--get-the-name-of-a-calibration-curve-or-sensor-admin)
+| ```31```  | SET_FNTEXT              | 🔒 set name of curve / sensor per language | [2.23](#223-set_fntext-31-hex--set-the-name-of-a-calibration-curve-or-sensor-admin)
+| ```32```  | SET_FNDEFAULT           | 🔒 restore factory curves                 | [2.24](#224-set_fndefault-32-hex--restore-the-factory-curves-admin)
+
+🔒 = admin mode only (menu admin level 2), see [2.19](#219-get_fndesc-0f-hex--describe-a-calibration-curve-or-sensor-admin)
 
 ## 2.1 RCP PING_REQ ```00``` (hex) : fast connection test or protocol detection
 
@@ -431,7 +453,7 @@ The timeout value varies on device but mostly it is 320 * 50 ms (~ 16 seconds)
                 [RCP_START + SET_CMDMODE_IND + payloadsize + payload + CS]
 ```
 
-### 2.4.2 example : set to RCP mode - mostly you have to send the command two times<br>
+### 2.4.2 example : set to RCP mode - mostly you have to send the command two times
 ⚠️ this command is only accepted / processed in main-menu like all other 'CLI'-commands
 
 ```
@@ -814,8 +836,16 @@ optional get string in selected language by 1st payload byte
     
 ### 2.11.2 example set function to value out of range causes error message
 ```
-    ...
+xx:xx:xx.xxx -> 01 28 01 00 32 1A
+                [RCP_START + SET_FN_REQ + payloadsize + payload (index 50) + CS]
+
+xx:xx:xx.xxx <- 01 68 00 00 69
+                [RCP_START + SET_FN_CNF + payloadsize + CS]
+
+xx:xx:xx.xxx <- 01 E8 01 00 00 E8
+                [RCP_START + SET_FN_ERR + payloadsize + payload + CS]
 ```
+- the ERR payload is the **active** (unchanged) calibration curve index, here 0
 
 ## 2.12 RCP GET_SNNAME ```09``` (hex) : Get device sensor name (string) : NrOfSens,FncIdx and string
 optional get string in selected language by 1st payload byte and 2nd byte as custom index instead of actual selected optional get string in selected language by 1st payload byte
@@ -888,7 +918,7 @@ optional get string in selected language by 1st payload byte and 2nd byte as cus
 ```
 
 ## 2.13 RCP GET_FNARRAY ```0A``` (hex) : Get device function array of avaliable functions 
-where in the response message the 1st byte contains NrOfFn, 2nd byte - active FncIdx  
+IND payload : ```[NrOfFn, active FncIdx, n, n x function index]``` - only the functions that can be selected (valid for the active sensor and the admin level), ERR ```[NrOfFn, FncIdx, 0]``` if there is none  
 
 ### 2.13.1 example
 ```
@@ -911,24 +941,27 @@ where in the response message the 1st byte contains NrOfFn, 2nd byte - active Fn
     | ```8A```                         | GET_FNARRAY_IND                   |                                          |
     | ```1E 00```                      | payloadsize (LSB first) = 30      | [see](#12-rcp-structure)                 |
     | **start RCP payload part**       |
-    | ```1B```                         | = 27                              |                                          |
-    | ```14```                         | = 20                              |                                          |
-    | ```1B```                         | = 27                              |                                          |
-    | ```00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F 10 11 12 13 14 15 16 17 18 19 1A``` | 27 bytes in this case  | = Byte Array of avaliable Calibration Curves |
+    | ```1B```                         | NrOfFn = 27                       | number of calibration curves             |
+    | ```14```                         | FncIdx = 20                       | active calibration curve                 |
+    | ```1B```                         | n = 27                            | number of selectable calibration curves  |
+    | ```00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F 10 11 12 13 14 15 16 17 18 19 1A``` | n bytes  | = indices of the selectable calibration curves |
     | **end  RCP payload part**        |
     | ```9A```                         | RCP checksum                      | [see](#13-rcp-checksum)
 
 ## 2.14 RCP GET_SNARRAY ```0B``` (hex) : Get device sensors array of avaliable sensors
+⚠️ new format since 01.12.2026 (before: a copy of GET_FNARRAY with a stack overflow on the device)
 
-### 2.14.1 example get sensor array in active language
+IND payload : ```[NrOfSens, active sensor, n, n x sensor index]``` - sensor indices 0..NrOfSens-1 (FNNAME index = NrOfFn + sensor), ERR ```[NrOfSens, sensor, 0]``` if there is none
+
+### 2.14.1 example @ SG2 (4 sensors, sensor 2 active)
 ```
-15:29:28.065 -> 01 0B 00 00 0A
+xx:xx:xx.xxx -> 01 0B 00 00 0A
                 [RCP_START + GET_SNARRAY_REQ + payloadsize + CS]
 
-15:29:28.400 <- 01 4B 00 00 4A
+xx:xx:xx.xxx <- 01 4B 00 00 4A
                 [RCP_START + GET_SNARRAY_CNF + payloadsize + CS]
 
-15:29:28.453 <- 01 8B 16 00 1B 14 1B 00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F 10 11 12 9B
+xx:xx:xx.xxx <- 01 8B 07 00 04 02 04 00 01 02 03 8F
                 [RCP_START + GET_SNARRAY_IND + payloadsize + payload + CS]
 ```
 
@@ -938,23 +971,51 @@ where in the response message the 1st byte contains NrOfFn, 2nd byte - active Fn
     |----------------------------------|-----------------------------------|------------------------------------------|
     | ```01```                         | [RCP_START](#11-abbreviations)    | [see](#12-rcp-structure)                 |
     | ```8B```                         | GET_SNARRAY_IND                   |                                          |
-    | ```16 00```                      | payloadsize (LSB first) = 22      | [see](#12-rcp-structure)                 |
+    | ```07 00```                      | payloadsize (LSB first) = 7       | [see](#12-rcp-structure)                 |
     | **start RCP payload part**       |
-    | ```1B```                         | = 27                              |                                          |
-    | ```14```                         | = 20                              |                                          |
-    | ```1B```                         | = 27                              |                                          |
-    | ```00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F 10 11 12``` | 27 bytes in this case  | = Byte Array of avaliable Calibration Curves |
+    | ```04```                         | NrOfSens = 4                      |                                          |
+    | ```02```                         | active sensor = 2                 | 0..NrOfSens-1                            |
+    | ```04```                         | n = 4                             | number of avaliable sensors              |
+    | ```00 01 02 03```                | n bytes                           | = indices of the avaliable sensors       |
     | **end  RCP payload part**        |
-    | ```9A```                         | RCP checksum                      | [see](#13-rcp-checksum)
-
-### 2.14.2 example get sensor array in given language
-```
-```
+    | ```8F```                         | RCP checksum                      | [see](#13-rcp-checksum)
 
 ## 2.15 RCP GET_DEVICEINFO ```0C``` (hex) : Get device info structure 
-!!! subcommands by 1st byte are in development
+- without payload : device info structure (2.15.1)
+- with 1 byte payload : sub-command (2.15.2), the CNF then contains the sub-command (1 byte)
 
-### 2.15.1 example
+**current structure (99 bytes, firmware since 11.2026)** :
+
+| offset | size | name                  | description                                                    |
+|--------|------|-----------------------|----------------------------------------------------------------|
+| 0      | 8    | Revision              | m2h revision string, zero terminated (i.e. "  3.000")         |
+| 8      | 17   | SerialNr              | serial number string, zero terminated                          |
+| 25     | 1    | McuSignaturChar       | [see](#14-one-byte-mcu-signature)                              |
+| 26     | 4    | DeviceSerialCrc32     | device ID, 32 bit LE (CRC32 of the production signature row)   |
+| 30     | 16   | GitHashStr            | git hash string (may be empty)                                 |
+| 46     | 32   | sName                 | m2h project name (may be empty)                                |
+| 78     | 1    | sNrOfLanguages        |                                                                |
+| 79     | 1    | dLanguage             | active language index                                          |
+| 80     | 1    | sNrOfCheckFunctions   |                                                                |
+| 81     | 1    | sNrOfFunctions        | number of calibration curves                                   |
+| 82     | 1    | dFunction             | active calibration curve                                       |
+| 83     | 1    | sNrOfSensors          |                                                                |
+| 84     | 1    | dSensor               | NrOfFunctions + active sensor                                  |
+| 85     | 1    | sMaxNrOfFncs          | sub-curves per calibration curve                               |
+| 86     | 1    | sMaxNrOfSens          | sub-curves per sensor                                          |
+| 87     | 1    | sMaxOfModes           |                                                                |
+| 88     | 1    | dUserLevel            | menu admin level 0, 1, 2 (2 = admin, needed for 2.19 - 2.24)   |
+| 89     | 1    | IsAdmin               | admin level from power up (2 = admin key combination)          |
+| 90     | 1    | BTStatus              | [see](#15-btstatus)                                            |
+| 91     | 1    | BatteryPercent        | 0..100 %                                                       |
+| 92     | 2    | BatterymV             | int16 LE, battery voltage in mV                                |
+| 94     | 1    | ContrastMin           | display contrast min.                                          |
+| 95     | 1    | ContrastMax           | display contrast max.                                          |
+| 96     | 1    | ContrastDef           | display contrast default                                       |
+| 97     | 1    | Contrast              | display contrast                                               |
+| 98     | 1    | HMCGen                | m2h revision as one byte, i.e. ```30``` = HMC30                |
+
+### 2.15.1 example - ⚠️ older firmware (06.2026, 96 bytes, the table below differs from the current structure above)
 ```
 15:35:53.617 -> 01 0C 00 00 0D
                 [RCP_START + GET_DEVICEINFO_REQ + payloadsize + CS]
@@ -1004,34 +1065,346 @@ where in the response message the 1st byte contains NrOfFn, 2nd byte - active Fn
     | **end  RCP payload part**        |
     | ```22```                         | RCP checksum                         | [see](#13-rcp-checksum)
 
-## 2.16 GET_LSTIDX ```0D``` (hex) : Get LstIdx/LstIdxArr (m2h-parameters/settings) sorted in pLstIdx
-!!! subcommands by 1st byte are in development
+### 2.15.2 sub-commands
 
-### 2.16.1 example : ⏳to be documented later
+| sub-command (hex) | name                       | IND payload                                              |
+|-------------------|----------------------------|----------------------------------------------------------|
+| ```03```          | RcpSubDevInfoCmdContrast   | ```[03, max, actual, default, min]``` display contrast   |
+| ```04```          | RcpSubDevInfoGetMenuState  | ```[04, menu states...]``` (internal menu state machine)  |
+| other             |                            | ERR ```[sub-command]```                                  |
+
+- example contrast
 ```
-    [RCP_START + GET_LSTIDX_REQ + payloadsize + CS]
-    [RCP_START + GET_LSTIDX_CNF + payloadsize + CS]
-    [RCP_START + GET_LSTIDX_INF + payloadsize +payload +  CS]
+xx:xx:xx.xxx -> 01 0C 01 00 03 0F
+                [RCP_START + GET_DEVICEINFO_REQ + payloadsize + sub-command + CS]
+
+xx:xx:xx.xxx <- 01 4C 01 00 03 4F
+                [RCP_START + GET_DEVICEINFO_CNF + payloadsize + sub-command + CS]
+
+xx:xx:xx.xxx <- 01 8C 05 00 03 <max> <actual> <default> <min> <CS>
+                [RCP_START + GET_DEVICEINFO_IND + payloadsize + payload + CS]
+```
+- example unknown sub-command
+```
+xx:xx:xx.xxx -> 01 0C 01 00 09 05
+xx:xx:xx.xxx <- 01 4C 01 00 09 45
+                [GET_DEVICEINFO_CNF + sub-command]
+xx:xx:xx.xxx <- 01 CC 01 00 09 C5
+                [GET_DEVICEINFO_ERR + sub-command]
+```
+
+## 2.16 GET_LSTIDX ```0D``` (hex) : Get LstIdx/LstIdxArr (m2h-parameters/settings) sorted in pLstIdx
+
+| request payload        | IND payload                                          | ERR                      |
+|------------------------|------------------------------------------------------|--------------------------|
+| none                   | ```[n, LstIdx[0] .. LstIdx[n-1]]``` (1 byte each)    |                          |
+| ```[index]```          | ```[LstIdx[index]]```                                | index >= n : no payload  |
+
+- the order is the one of pLstIdx (firmware/m2h specific), list indices are 8 bit
+
+### 2.16.1 example
+```
+xx:xx:xx.xxx -> 01 0D 01 00 02 0F
+                [RCP_START + GET_LSTIDX_REQ + payloadsize + index (2) + CS]
+
+xx:xx:xx.xxx <- 01 4D 00 00 4C
+                [RCP_START + GET_LSTIDX_CNF + payloadsize + CS]
+
+xx:xx:xx.xxx <- 01 8D 01 00 <value> <CS>
+                [RCP_START + GET_LSTIDX_IND + payloadsize + payload + CS]
 ```
 
 ## 2.17 SET_LSTIDX ```2D``` (hex) : set LstIdx/LstIdxArr (m2h-parameters/settings) sorted in pLstIdx
-the 1st byte contains the index and 2nd byte contains the value
+the 1st byte contains the index and 2nd byte contains the value; the value is saved to the EEPROM  
+⚠️ the value is **not** range checked (an invalid value gives an invalid menu list index)
 
-### 2.17.1 example : ⏳to be documented later
+| request payload        | IND payload          | ERR                                  |
+|------------------------|----------------------|--------------------------------------|
+| ```[index, value]```   | ```[index, value]``` | index >= n : no payload              |
+
+### 2.17.1 example
 ```
-    [RCP_START + SET_LSTIDX_REQ + payloadsize + CS]
-    [RCP_START + SET_LSTIDX_CNF + payloadsize + CS]
-    [RCP_START + SET_LSTIDX_INF + payloadsize +payload +  CS]
+xx:xx:xx.xxx -> 01 2D 02 00 02 0D 21
+                [RCP_START + SET_LSTIDX_REQ + payloadsize + index (2) + value (0D) + CS]
+
+xx:xx:xx.xxx <- 01 6D 00 00 6C
+                [RCP_START + SET_LSTIDX_CNF + payloadsize + CS]
+
+xx:xx:xx.xxx <- 01 AD 02 00 02 0D A1
+                [RCP_START + SET_LSTIDX_IND + payloadsize + payload + CS]
 ```
+
 ## 2.18 GET_VARS ```0E``` (hex) : Get m2h-variable Var or the whole Var-Array via sorted pVars
 or only a single value if payload-size = 1
 
-### 2.18.1 example : ⏳to be documented later
+| request payload        | IND payload                                          | ERR                      |
+|------------------------|------------------------------------------------------|--------------------------|
+| none                   | ```[n, Var[0] .. Var[n-1]]``` (int16 LE each)        |                          |
+| ```[index]```          | ```[index, Var[index]]``` (int16 LE)                 | index >= n : no payload  |
+
+- the order is the one of pVars (firmware/m2h specific); ⚠️ the whole array can be bigger than one Bluetooth packet (243 bytes)
+
+### 2.18.1 example
 ```
-    [RCP_START + GET_VARS_REQ + payloadsize + CS]
-    [RCP_START + GET_VARS_CNF + payloadsize + CS]
-    [RCP_START + GET_VARS_INF + payloadsize + payload + CS]
+xx:xx:xx.xxx -> 01 0E 01 00 00 0E
+                [RCP_START + GET_VARS_REQ + payloadsize + index (0) + CS]
+
+xx:xx:xx.xxx <- 01 4E 00 00 4F
+                [RCP_START + GET_VARS_CNF + payloadsize + CS]
+
+xx:xx:xx.xxx <- 01 8E 03 00 00 <Var LSB> <Var MSB> <CS>
+                [RCP_START + GET_VARS_IND + payloadsize + payload + CS]
 ```
+
+## 2.19 GET_FNDESC ```0F``` (hex) : describe a calibration curve or sensor (admin)
+
+**Common rules for the commands 2.19 - 2.24** (since 01.12.2026) :
+
+- 🔒 only in admin mode: menu admin level 2 (= ```dUserLevel``` in [GET_DEVICEINFO](#215-rcp-get_deviceinfo-0c-hex--get-device-info-structure)), otherwise ERR code 1
+- self-describing: a host needs no knowledge of the device (m2h), everything is read with GET_FNDESC
+- every request starts with ```[kind, index]```:
+
+    | kind | meaning                                  | index                |
+    |------|------------------------------------------|----------------------|
+    | 0    | calibration curve (m2h ```Function:```)  | 0 .. NrOfFn-1        |
+    | 1    | sensor (m2h ```Sensor:```)               | 0 .. NrOfSens-1      |
+
+- every IND starts with ```[kind, index]```, every ERR is ```[kind, index, error code, detail]``` (4 bytes)
+- wrong payload size: only the CNF, no IND/ERR
+- a calibration curve / sensor consists of **sub-curves** (i.e. ```Humid```, ```Tcorrection```, ```Error```, ```Tcorrection2``` for a calibration curve, ```Offs```, ```Steigung```, ```Volt```, ```Temp```, ```Temp2``` for a sensor). Which sub-curves exist depends on the device and on the **mode** of the calibration curve.
+- a sub-curve is a list of points (x, y), stored as raw **fixed point int16 LE** values: value = raw / 2^binary point (```Bpnt```), i.e. x raw 20480 with x Bpnt 12 = 5.000. Sgn bit 0 = x unsigned, bit 1 = y unsigned (uint16 instead of int16). The points are sorted by x descending; between the points the device interpolates linearly, outside of them y stays constant.
+- the y of the ```Error``` sub-curve holds valid bits (vGray, vBlink, ... shifted by the y Bpnt)
+- sensors: if an external sensor (sensor EEPROM) is connected, all sensor indices read/write its data (```ext``` = 1), like the curve editor of the device menu
+
+**error codes** :
+
+| code | name                | meaning                                                                    | detail                 |
+|------|---------------------|----------------------------------------------------------------------------|------------------------|
+| 1    | RcpFnErrNotAdmin    | device not in admin mode                                                    | actual admin level     |
+| 2    | RcpFnErrIndex       | kind or index out of range                                                  | 0                      |
+| 3    | RcpFnErrCurve       | sub-curve does not exist for the mode of this calibration curve / sensor    | sub-curve              |
+| 4    | RcpFnErrLayout      | EEPROM layout does not match the firmware (firmware / m2h mismatch)         | sub-curve              |
+| 5    | RcpFnErrPoints      | number of points 0 or > max. points                                         | max. points            |
+| 6    | RcpFnErrXOrder      | x values not unique or x = limit value (int16: 32767 / -32768)              | point                  |
+| 7    | RcpFnErrWrite       | read back after writing differs                                             | sub-curve              |
+| 8    | RcpFnErrLanguage    | language index >= number of languages                                       | number of languages    |
+| 9    | RcpFnErrText        | text too long                                                               | text size              |
+| 10   | RcpFnErrNotSupp     | not supported (factory default of an external sensor)                       | 0                      |
+| 11   | RcpFnErrOverflow    | answer does not fit into one frame                                          | sub-curve              |
+
+**request** : ```[kind, index]```  
+**IND** : ```[kind, index, count, mode, admin, active, ext, languages, textsize, s, sensors (s bytes), c, c x sub-curve entry]```
+
+| field      | size  | description                                                                         |
+|------------|-------|-------------------------------------------------------------------------------------|
+| count      | 1     | NrOfFn (kind 0) / NrOfSens (kind 1)                                                 |
+| mode       | 1     | mode of the calibration curve / sensor                                              |
+| admin      | 1     | admin level needed to edit it in the device menu (m2h ```Administrator```)         |
+| active     | 1     | 1 = this is the selected calibration curve / sensor                                 |
+| ext        | 1     | 1 = sensor data of a connected external sensor                                      |
+| languages  | 1     | number of languages (for 2.22 / 2.23)                                               |
+| textsize   | 1     | size of a name in bytes incl. zero termination (for 2.22 / 2.23)                    |
+| s          | 1     | number of assigned sensors (kind 0), 0 for kind 1                                   |
+| sensors    | s     | sensor indices (0..NrOfSens-1) that can be used with this calibration curve         |
+| c          | 1     | number of sub-curves                                                                |
+
+sub-curve entry (8 bytes + name) :
+
+| field       | size  | description                                                                    |
+|-------------|-------|--------------------------------------------------------------------------------|
+| curve       | 1     | sub-curve number, used in 2.20 / 2.21                                          |
+| max         | 1     | max. number of points                                                          |
+| n           | 1     | actual number of points                                                        |
+| Sgn         | 2     | LE, bit 0 = x unsigned, bit 1 = y unsigned                                     |
+| x Bpnt      | 1     | binary point of x                                                              |
+| y Bpnt      | 1     | binary point of y                                                              |
+| name length | 1     |                                                                                |
+| name        | n     | sub-curve name, ASCII, not zero terminated                                     |
+
+### 2.19.1 example @ SG2 calibration curve 0
+```
+xx:xx:xx.xxx -> 01 0F 02 00 00 00 0C
+                [RCP_START + GET_FNDESC_REQ + payloadsize + kind (0) + index (0) + CS]
+
+xx:xx:xx.xxx <- 01 4F 00 00 4E
+                [RCP_START + GET_FNDESC_CNF + payloadsize + CS]
+
+xx:xx:xx.xxx <- 01 8F 4E 00 00 00 0B 00 00 01 00 0A 16 02 01 02 04 00 08 08
+                00 00 0C 07 05 48 75 6D 69 64 01 05 03 00 00 07 0C 0B 54 63
+                6F 72 72 65 63 74 69 6F 6E 02 03 03 00 00 07 07 05 45 72 72
+                6F 72 03 08 08 00 00 07 0C 0C 54 63 6F 72 72 65 63 74 69 6F
+                6E 32 EE
+                [RCP_START + GET_FNDESC_IND + payloadsize + payload + CS]
+```
+- explanation of response GET_FNDESC_IND :
+
+    | data (string marked by "")       | function                          | additional note                          |
+    |----------------------------------|-----------------------------------|------------------------------------------|
+    | ```01```                         | [RCP_START](#11-abbreviations)    | [see](#12-rcp-structure)                 |
+    | ```8F```                         | GET_FNDESC_IND                    |                                          |
+    | ```4E 00```                      | payloadsize (LSB first) = 78      | [see](#12-rcp-structure)                 |
+    | **start RCP payload part**       |
+    | ```00 00```                      | kind 0, index 0                   | calibration curve 0                      |
+    | ```0B```                         | count = 11                        | NrOfFn                                   |
+    | ```00```                         | mode = 0                          |                                          |
+    | ```00```                         | admin = 0                         | editable by every user in the menu       |
+    | ```01```                         | active = 1                        | selected calibration curve               |
+    | ```00```                         | ext = 0                           |                                          |
+    | ```0A```                         | languages = 10                    |                                          |
+    | ```16```                         | textsize = 22                     |                                          |
+    | ```02 01 02```                   | 2 sensors : 1, 2                  | m2h ```Sensor: 2 3``` (counted from 1)   |
+    | ```04```                         | 4 sub-curves                      |                                          |
+    | ```00 08 08 00 00 0C 07 05 "Humid"``` | curve 0, max 8, n 8, Sgn 0, x Bpnt 12, y Bpnt 7 | x = Volt, y = moisture |
+    | ```01 05 03 00 00 07 0C 0B "Tcorrection"``` | curve 1, max 5, n 3, Sgn 0, x Bpnt 7, y Bpnt 12 | x = temperature, y = factor |
+    | ```02 03 03 00 00 07 07 05 "Error"``` | curve 2, max 3, n 3, Sgn 0, x Bpnt 7, y Bpnt 7 | y = valid bits |
+    | ```03 08 08 00 00 07 0C 0C "Tcorrection2"``` | curve 3, max 8, n 8, Sgn 0, x Bpnt 7, y Bpnt 12 | |
+    | **end  RCP payload part**        |
+    | ```EE```                         | RCP checksum                      | [see](#13-rcp-checksum)
+
+### 2.19.2 example not in admin mode
+```
+xx:xx:xx.xxx -> 01 0F 02 00 00 00 0C
+xx:xx:xx.xxx <- 01 4F 00 00 4E
+xx:xx:xx.xxx <- 01 CF 04 00 00 00 01 00 CB
+                [RCP_START + GET_FNDESC_ERR + payloadsize + kind + index + error (1 = not admin) + detail (level 0) + CS]
+```
+
+## 2.20 GET_FNCURVE ```10``` (hex) : get the points of a sub-curve (admin)
+
+**request** : ```[kind, index, curve]```  
+**IND** : ```[kind, index, curve, Sgn (2 bytes LE), max, n, n x (x int16 LE, y int16 LE)]``` - points sorted by x descending
+
+### 2.20.1 example @ SG2 calibration curve 0, sub-curve 1 (Tcorrection)
+```
+xx:xx:xx.xxx -> 01 10 03 00 00 00 01 13
+                [RCP_START + GET_FNCURVE_REQ + payloadsize + kind (0) + index (0) + curve (1) + CS]
+
+xx:xx:xx.xxx <- 01 50 00 00 51
+                [RCP_START + GET_FNCURVE_CNF + payloadsize + CS]
+
+xx:xx:xx.xxx <- 01 90 13 00 00 00 01 00 00 05 03 00 1E 33 0B 80 0B 00 10 00 F6 D7 13 0A
+                [RCP_START + GET_FNCURVE_IND + payloadsize + payload + CS]
+```
+- explanation of response GET_FNCURVE_IND (x Bpnt 7, y Bpnt 12 from GET_FNDESC) :
+
+    | data (string marked by "")       | function                          | additional note                          |
+    |----------------------------------|-----------------------------------|------------------------------------------|
+    | ```01```                         | [RCP_START](#11-abbreviations)    | [see](#12-rcp-structure)                 |
+    | ```90```                         | GET_FNCURVE_IND                   |                                          |
+    | ```13 00```                      | payloadsize (LSB first) = 19      | [see](#12-rcp-structure)                 |
+    | **start RCP payload part**       |
+    | ```00 00 01```                   | kind 0, index 0, curve 1          |                                          |
+    | ```00 00```                      | Sgn = 0                           | x and y signed                           |
+    | ```05```                         | max = 5                           |                                          |
+    | ```03```                         | n = 3                             |                                          |
+    | ```00 1E 33 0B```                | x = 7680, y = 2867                | = 60.0 °C, 0.700                         |
+    | ```80 0B 00 10```                | x = 2944, y = 4096                | = 23.0 °C, 1.000                         |
+    | ```00 F6 D7 13```                | x = -2560, y = 5079               | = -20.0 °C, 1.240                        |
+    | **end  RCP payload part**        |
+    | ```0A```                         | RCP checksum                      | [see](#13-rcp-checksum)
+
+## 2.21 SET_FNCURVE ```30``` (hex) : set the points of a sub-curve (admin)
+
+**request** : ```[kind, index, curve, n, n x (x int16 LE, y int16 LE)]``` - 1 <= n <= max, the points in any order  
+**IND** : like [GET_FNCURVE](#220-get_fncurve-10-hex--get-the-points-of-a-sub-curve-admin), read back from the EEPROM after writing
+
+- the device sorts the points by x, the x values must be unique and must not be the limit values (int16: 32767 and -32768) - otherwise ERR 6
+- Sgn of the sub-curve can not be changed
+- the new values are used at once if this calibration curve / sensor is active (the measurement is restarted)
+
+### 2.21.1 example @ SG2 calibration curve 0, sub-curve 1 (same points, other order)
+```
+xx:xx:xx.xxx -> 01 30 10 00 00 00 01 03 00 F6 D7 13 00 1E 33 0B 80 0B 00 10 AC
+                [RCP_START + SET_FNCURVE_REQ + payloadsize + kind + index + curve + n (3) + 3 points + CS]
+
+xx:xx:xx.xxx <- 01 70 00 00 71
+                [RCP_START + SET_FNCURVE_CNF + payloadsize + CS]
+
+xx:xx:xx.xxx <- 01 B0 13 00 00 00 01 00 00 05 03 00 1E 33 0B 80 0B 00 10 00 F6 D7 13 2A
+                [RCP_START + SET_FNCURVE_IND + payloadsize + payload (sorted) + CS]
+```
+
+### 2.21.2 example two points with the same x
+```
+xx:xx:xx.xxx -> 01 30 0C 00 00 00 01 02 64 00 01 00 64 00 02 00 3D
+                [RCP_START + SET_FNCURVE_REQ + payloadsize + kind + index + curve + n (2) + (100, 1) (100, 2) + CS]
+
+xx:xx:xx.xxx <- 01 70 00 00 71
+                [RCP_START + SET_FNCURVE_CNF + payloadsize + CS]
+
+xx:xx:xx.xxx <- 01 F0 04 00 00 00 06 01 F2
+                [RCP_START + SET_FNCURVE_ERR + payloadsize + kind + index + error (6 = x order) + point (1) + CS]
+```
+
+## 2.22 GET_FNTEXT ```11``` (hex) : get the name of a calibration curve or sensor (admin)
+
+**request** : ```[kind, index, language]```  
+**IND** : ```[kind, index, language, size, name (size bytes)]``` - the stored name element, zero terminated and filled up with zeros (display character set, i.e. ```FC``` = 'ü')
+
+### 2.22.1 example @ SG2 calibration curve 0 in english
+```
+xx:xx:xx.xxx -> 01 11 03 00 00 00 01 12
+                [RCP_START + GET_FNTEXT_REQ + payloadsize + kind (0) + index (0) + language (1) + CS]
+
+xx:xx:xx.xxx <- 01 51 00 00 50
+                [RCP_START + GET_FNTEXT_CNF + payloadsize + CS]
+
+xx:xx:xx.xxx <- 01 91 1A 00 00 00 01 16 31 20 42 75 6C 6B 20 6D 61 74 65 72 69 61 6C
+                00 00 00 00 00 00 00 97
+                [RCP_START + GET_FNTEXT_IND + payloadsize + kind + index + language
+                 + size (22) + "1 Bulk material" + 7 x 00 + CS]
+```
+
+## 2.23 SET_FNTEXT ```31``` (hex) : set the name of a calibration curve or sensor (admin)
+
+**request** : ```[kind, index, language, name (1 .. size bytes)]``` - the device fills up with zeros, the last byte of the element must stay 0 (max. size-1 characters), an empty name is stored as " "  
+**IND** : like [GET_FNTEXT](#222-get_fntext-11-hex--get-the-name-of-a-calibration-curve-or-sensor-admin), read back after writing
+
+### 2.23.1 example @ SG2 calibration curve 0 in english
+```
+xx:xx:xx.xxx -> 01 31 12 00 00 00 01 31 20 42 75 6C 6B 20 6D 61 74 65 72 69 61 6C 29
+                [RCP_START + SET_FNTEXT_REQ + payloadsize + kind + index + language + "1 Bulk material" + CS]
+
+xx:xx:xx.xxx <- 01 71 00 00 70
+                [RCP_START + SET_FNTEXT_CNF + payloadsize + CS]
+
+xx:xx:xx.xxx <- 01 B1 1A 00 00 00 01 16 31 20 42 75 6C 6B 20 6D 61 74 65 72 69 61 6C
+                00 00 00 00 00 00 00 B7
+                [RCP_START + SET_FNTEXT_IND + payloadsize + payload + CS]
+```
+
+## 2.24 SET_FNDEFAULT ```32``` (hex) : restore the factory curves (admin)
+
+**request** : ```[kind, index]```  
+**IND** : ```[kind, index]```
+
+- all sub-curves of the calibration curve / sensor are copied back from the factory copy (like "default" in the device menu), the names are not changed
+- external sensor: ERR 10 (not supported)
+
+### 2.24.1 example calibration curve 8
+```
+xx:xx:xx.xxx -> 01 32 02 00 00 08 39
+                [RCP_START + SET_FNDEFAULT_REQ + payloadsize + kind (0) + index (8) + CS]
+
+xx:xx:xx.xxx <- 01 72 00 00 73
+                [RCP_START + SET_FNDEFAULT_CNF + payloadsize + CS]
+
+xx:xx:xx.xxx <- 01 B2 02 00 00 08 B9
+                [RCP_START + SET_FNDEFAULT_IND + payloadsize + kind + index + CS]
+```
+
+### 2.24.2 example external sensor
+```
+xx:xx:xx.xxx -> 01 32 02 00 01 00 30
+                [RCP_START + SET_FNDEFAULT_REQ + payloadsize + kind (1) + index (0) + CS]
+
+xx:xx:xx.xxx <- 01 72 00 00 73
+                [RCP_START + SET_FNDEFAULT_CNF + payloadsize + CS]
+
+xx:xx:xx.xxx <- 01 F2 04 00 01 00 0A 00 FC
+                [RCP_START + SET_FNDEFAULT_ERR + payloadsize + kind + index + error (10 = not supported) + 0 + CS]
+```
+
 <br>
 
 # 3 CLI Protocol (means Command Line Interface)
@@ -1149,6 +1522,7 @@ xx:xx:xx.xxx : no response from hmc !
     - [1. General](#1-general)
         - [1.1 Abbreviations](#11-abbreviations)
         - [1.2 RCP Structure](#12-rcp-structure)
+            - [1.2.1 Frame rules](#121-frame-rules)
         - [1.3 RCP Checksum](#13-rcp-checksum)
         - [1.4 one byte MCU signature](#14-one-byte-mcu-signature)
         - [1.5 BTStatus](#15-btstatus)
@@ -1163,8 +1537,7 @@ xx:xx:xx.xxx : no response from hmc !
             - [2.1.2 RCP Protocol ping long - detection with serial number Ping + '%' / Ping + '&&%'](#212-rcp-ping-long---detection-with-serial-number-ping----ping--)
         - [2.2 RCP GET_STATUS_REQ 01 hex : only responses - no function implemented yet](#22-rcp-get_status_req-01-hex--only-responses---no-function-implemented-yet)
             - [2.2.1 example get different sensor in given language](#221-example-with-payloadsize0)
-        - [2.3 RCP SYSCMD_REQ 20 hex : System command with sub-commands]
-        (#23-rcp-syscmd_req-20-hex--system-command-with-sub-commands)
+        - [2.3 RCP SYSCMD_REQ 20 hex : System command with sub-commands](#23-rcp-syscmd_req-20-hex--system-command-with-sub-commands)
             - [2.3.1 RcpSubSysCmdReset 00 hex : Hard Reset of HMC via watchdog](#231-rcpsubsyscmdreset-00-hex--hard-reset-of-hmc-via-watchdog)
                 - [2.3.1.1 example:](#2311-example)
             - [2.3.2 RcpSubSysCmdPowerOff 01 hex : Power off HMC same as pressing power-button](#232-rcpsubsyscmdpoweroff-01-hex--power-off-hmc-same-as-pressing-power-button)
@@ -1191,7 +1564,7 @@ xx:xx:xx.xxx : no response from hmc !
             - [2.7.1 example](#271-example)
         - [2.8 RCP GET_DATETIME 06 hex : Get date + time as unix-timestamp and string](#28-rcp-get_datetime-06-hex--get-date--time-as-unix-timestamp-and-string)
             - [2.8.1 example](#281-example)
-        - [2.9 RCP SET_DATETIME 26 hex : Set date + time via unix-timestamp or string](#9-rcp-set_datetime-26-hex--set-date--time-via-unix-timestamp-or-string)
+        - [2.9 RCP SET_DATETIME 26 hex : Set date + time via unix-timestamp or string](#29-rcp-set_datetime-26-hex--set-date--time-via-unix-timestamp-or-string)
             - [2.9.1 example by unix-timestamp](#291-example-by-unix-timestamp)
             - [2.9.2 example by date + time string](#292-example-by-date--time-string)
         - [2.10 RCP GET_FNNAME 08 hex : Get device calibration curve: NrOfFn,FncIdx and string](#210-rcp-get_fnname-08-hex--get-device-calibration-curve-nroffnfncidx-and-string)
@@ -1208,16 +1581,31 @@ xx:xx:xx.xxx : no response from hmc !
         - [2.13 RCP GET_FNARRAY 0A hex : Get device function array of avaliable functions](#213-rcp-get_fnarray-0a-hex--get-device-function-array-of-avaliable-functions)
             - [2.13.1 example](#2131-example)
         - [2.14. RCP GET_SNARRAY 0B hex : Get device sensors array of avaliable sensors](#214-rcp-get_snarray-0b-hex--get-device-sensors-array-of-avaliable-sensors)
-            - [2.14.1 example get sensor array in active language](#2141-example-get-sensor-array-in-active-language)
-            - [2.14.2 example get sensor array in given language](#2142-example-get-sensor-array-in-given-language)
+            - [2.14.1 example @ SG2 4 sensors, sensor 2 active](#2141-example--sg2-4-sensors-sensor-2-active)
         - [2.15 RCP GET_DEVICEINFO 0C hex : Get device info structure](#215-rcp-get_deviceinfo-0c-hex--get-device-info-structure)
-            - [2.15.1 example](#2151-example)
+            - [2.15.1 example - older firmware](#2151-example----older-firmware-062026-96-bytes-the-table-below-differs-from-the-current-structure-above)
+            - [2.15.2 sub-commands](#2152-sub-commands)
         - [2.16 GET_LSTIDX 0D hex : Get LstIdx/LstIdxArr m2h-parameters/settings sorted in pLstIdx](#216-get_lstidx-0d-hex--get-lstidxlstidxarr-m2h-parameterssettings-sorted-in-plstidx)
-            - [2.16.1 example : to be documented later](#2161-example--to-be-documented-later)
+            - [2.16.1 example](#2161-example)
         - [2.17 SET_LSTIDX 2D hex : set LstIdx/LstIdxArr m2h-parameters/settings sorted in pLstIdx](#217-set_lstidx-2d-hex--set-lstidxlstidxarr-m2h-parameterssettings-sorted-in-plstidx)
-            - [2.17.1 example : to be documented later](#2171-example--to-be-documented-later)
+            - [2.17.1 example](#2171-example)
         - [2.18 GET_VARS 0E hex : Get m2h-variable Var or the whole Var-Array via sorted pVars](#218-get_vars-0e-hex--get-m2h-variable-var-or-the-whole-var-array-via-sorted-pvars)
-            - [2.18.1 example : to be documented later](#2181-example--to-be-documented-later)
+            - [2.18.1 example](#2181-example)
+        - [2.19 GET_FNDESC 0F hex : describe a calibration curve or sensor admin](#219-get_fndesc-0f-hex--describe-a-calibration-curve-or-sensor-admin)
+            - [2.19.1 example @ SG2 calibration curve 0](#2191-example--sg2-calibration-curve-0)
+            - [2.19.2 example not in admin mode](#2192-example-not-in-admin-mode)
+        - [2.20 GET_FNCURVE 10 hex : get the points of a sub-curve admin](#220-get_fncurve-10-hex--get-the-points-of-a-sub-curve-admin)
+            - [2.20.1 example @ SG2 calibration curve 0, sub-curve 1 Tcorrection](#2201-example--sg2-calibration-curve-0-sub-curve-1-tcorrection)
+        - [2.21 SET_FNCURVE 30 hex : set the points of a sub-curve admin](#221-set_fncurve-30-hex--set-the-points-of-a-sub-curve-admin)
+            - [2.21.1 example @ SG2 calibration curve 0, sub-curve 1](#2211-example--sg2-calibration-curve-0-sub-curve-1-same-points-other-order)
+            - [2.21.2 example two points with the same x](#2212-example-two-points-with-the-same-x)
+        - [2.22 GET_FNTEXT 11 hex : get the name of a calibration curve or sensor admin](#222-get_fntext-11-hex--get-the-name-of-a-calibration-curve-or-sensor-admin)
+            - [2.22.1 example @ SG2 calibration curve 0 in english](#2221-example--sg2-calibration-curve-0-in-english)
+        - [2.23 SET_FNTEXT 31 hex : set the name of a calibration curve or sensor admin](#223-set_fntext-31-hex--set-the-name-of-a-calibration-curve-or-sensor-admin)
+            - [2.23.1 example @ SG2 calibration curve 0 in english](#2231-example--sg2-calibration-curve-0-in-english)
+        - [2.24 SET_FNDEFAULT 32 hex : restore the factory curves admin](#224-set_fndefault-32-hex--restore-the-factory-curves-admin)
+            - [2.24.1 example calibration curve 8](#2241-example-calibration-curve-8)
+            - [2.24.2 example external sensor](#2242-example-external-sensor)
     - [3 CLI Protocol (means Command Line Interface)](#3-cli-protocol-means-command-line-interface)
         - [2.1 CLI checksum calculation](#31-cli-checksum-calculation)
         - [3.2 CLI Ping short '&' without Serialnumber](#32-cli-ping-short--without-serialnumber)
