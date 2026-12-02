@@ -1,8 +1,10 @@
 # RCP Protocol (Command Interface) 
 
-**Version : 0.2** - ⚠️ 🚧 draft  
+**Version : 0.3** - ⚠️ 🚧 draft  
 
-**Date : 01.12.2026**
+**Date : 02.12.2026**
+
+**RCP protocol version : 1.0** (firmware, see [1.8](#18-rcp-protocol-version))
 
 ## History 📜
 
@@ -10,6 +12,7 @@
 |---------|-------------------------------|------------|
 |  0.1    | first release - ⚠️ 🚧 draft  | 09.06.2026 |
 |  0.2    | frame rules (1.2.1); GET_FNARRAY, GET_SNARRAY (new format), GET_DEVICEINFO (current structure, sub-commands), GET/SET_LSTIDX, GET_VARS documented; SET_FN error; new admin commands for calibration curves and sensors 0F, 10, 30, 11, 31, 32 (2.19 - 2.24) | 01.12.2026 |
+|  0.3    | RCP protocol version 1.0 (1.8); new commands GET_RCPVERSION 07 (2.25) and GET_LCDBUFFER 12 (2.26) | 02.12.2026 |
 
 ## Requirements ⫶☰
 - fast 🚀
@@ -33,6 +36,8 @@
 - ✅ remote Power Up - works on Uart only
 - ✅ remote Power Down - works on Uart only
 - ✅ read / write calibration curves and sensor curves, names and factory default - admin mode only, self-describing (2.19 - 2.24)
+- ✅ get the RCP protocol version (2.25)
+- ✅ read the display content (LCD buffer, screenshot) (2.26)
 
 ## Future Commands 🔮>_
 - ❌ starting of measurement (i.e. BMA)
@@ -193,6 +198,25 @@ used format string : ```"dd.mm.yy HH:MM:SS"``` with CLI-Command ```"&M"``` or RC
 
 <br>
 
+## 1.8 RCP protocol version
+
+Since 02.12.2026 the firmware has a protocol version ```[major, minor]```, read with [GET_RCPVERSION](#225-get_rcpversion-07-hex--get-the-rcp-protocol-version) ```07```.
+
+| part  | is incremented for                                                                                   |
+|-------|------------------------------------------------------------------------------------------------------|
+| major | incompatible change: frame format, changed payload or meaning of an existing command                 |
+| minor | compatible extension: new command, new sub-command, new fields appended at the end of a payload      |
+
+- older firmware has no protocol version and does not answer ```07``` (no CNF): a host treats the timeout as "older than 1.0"
+- a host should accept a higher minor version (only additions) and refuse or warn on another major version
+- this document (version 0.3) and the protocol version are numbered separately
+
+| RCP protocol version | Firmware date | Changes                                                                                          |
+|----------------------|---------------|--------------------------------------------------------------------------------------------------|
+| 1.0                  | 02.12.2026    | first numbered version: all commands of chapter 2 incl. 0F, 10, 30, 11, 31, 32 and the new GET_RCPVERSION 07, GET_LCDBUFFER 12 |
+
+<br>
+
 # 2 RCP Commands >_
 
 **Command Overview Table** :
@@ -205,6 +229,7 @@ used format string : ```"dd.mm.yy HH:MM:SS"``` with CLI-Command ```"&M"``` or RC
 | ```03```  | GET_MEASUREMENT        | get device measurement extended string     | [2.5](#25-rcp-get_measurement-03-hex--get-device-measurement-extended-string)
 | ```04```  | GET_LANGUAGE           | get device languages                       | [2.6](#26-rcp-get_language-04-hex--get-device-language-array--device-language)
 | ```24```  | SET_LANGUAGE           | set device language                        | [2.7](#27-rcp-set_language-24-hex--set-device-device-language)
+| ```07```  | GET_RCPVERSION          | get the RCP protocol version              | [2.25](#225-get_rcpversion-07-hex--get-the-rcp-protocol-version)
 | ```06```  | GET_DATETIME           | get date+time as unix-timestamp and string | [2.8](#28-rcp-get_datetime-06-hex--get-date--time-as-unix-timestamp-and-string)
 | ```26```  | SET_DATETIME           | set date+time as unix-timestamp or string  | [2.9](#29-rcp-set_datetime-26-hex--set-date--time-via-unix-timestamp-or-string)
 | ```08```  | GET_FNNAME             | get device calibration curve               | [2.10](#210-rcp-get_fnname-08-hex--get-device-calibration-curve-nroffnfncidx-and-string)
@@ -222,6 +247,7 @@ used format string : ```"dd.mm.yy HH:MM:SS"``` with CLI-Command ```"&M"``` or RC
 | ```11```  | GET_FNTEXT              | 🔒 get name of curve / sensor per language | [2.22](#222-get_fntext-11-hex--get-the-name-of-a-calibration-curve-or-sensor-admin)
 | ```31```  | SET_FNTEXT              | 🔒 set name of curve / sensor per language | [2.23](#223-set_fntext-31-hex--set-the-name-of-a-calibration-curve-or-sensor-admin)
 | ```32```  | SET_FNDEFAULT           | 🔒 restore factory curves                 | [2.24](#224-set_fndefault-32-hex--restore-the-factory-curves-admin)
+| ```12```  | GET_LCDBUFFER           | read the display content (LCD buffer)     | [2.26](#226-get_lcdbuffer-12-hex--read-the-display-content-lcd-buffer)
 
 🔒 = admin mode only (menu admin level 2), see [2.19](#219-get_fndesc-0f-hex--describe-a-calibration-curve-or-sensor-admin)
 
@@ -1405,6 +1431,102 @@ xx:xx:xx.xxx <- 01 F2 04 00 01 00 0A 00 FC
                 [RCP_START + SET_FNDEFAULT_ERR + payloadsize + kind + index + error (10 = not supported) + 0 + CS]
 ```
 
+## 2.25 GET_RCPVERSION ```07``` (hex) : get the RCP protocol version
+
+**request** : no payload  
+**IND** : ```[major, minor]```
+
+- see [1.8](#18-rcp-protocol-version) for the meaning of major and minor
+- a request with payload is not answered
+- firmware before 02.12.2026 does not answer at all (no CNF) -> protocol version "older than 1.0"
+
+### 2.25.1 example
+```
+xx:xx:xx.xxx -> 01 07 00 00 06
+                [RCP_START + GET_RCPVERSION_REQ + payloadsize + CS]
+
+xx:xx:xx.xxx <- 01 47 00 00 46
+                [RCP_START + GET_RCPVERSION_CNF + payloadsize + CS]
+
+xx:xx:xx.xxx <- 01 87 02 00 01 00 85
+                [RCP_START + GET_RCPVERSION_IND + payloadsize + major (1) + minor (0) + CS]
+```
+
+| bytes (hex)  | content           | value                                  |
+|--------------|-------------------|----------------------------------------|
+| ```01```     | major             | = 1                                    |
+| ```00```     | minor             | = 0  -> RCP protocol version 1.0       |
+
+## 2.26 GET_LCDBUFFER ```12``` (hex) : read the display content (LCD buffer)
+
+The display content is read page by page (one page = 8 pixel rows), so every answer fits into one frame (and into one BLE packet).
+
+**request** : no payload -> **IND** : ```[width, height, pages, LCDType, flags]```  
+**request** : ```[page]``` -> **IND** : ```[page, width bytes]```  
+**ERR** : ```[page]``` if page >= pages
+
+| field    | description                                                                                       |
+|----------|---------------------------------------------------------------------------------------------------|
+| width    | pixels per row = bytes per page (128 or 160)                                                      |
+| height   | pixel rows (64 or 80)                                                                             |
+| pages    | height / 8 (8 or 10)                                                                              |
+| LCDType  | 0 = Xiamen GDC12864L (ST7565R), 1 = Batron BTHQ128064 (ST7565R), 2 = Bocen BG16080 (ST75263S)     |
+| flags    | bit 0 = display rotated by 180° (the buffer holds the rotated picture), other bits 0              |
+
+- page data: byte x = column x (0 = left), bit n = pixel row ```8 * page + n``` (bit 0 = top row of the page), 1 = pixel set (dark)
+- pixel (x, y) = ```(page[y / 8].data[x] >> (y % 8)) & 1```
+- read pages 0 .. pages-1 one after another; the picture can change between two pages (no snapshot)
+- not admin-only
+- only available on devices with a display buffer (m2h ```UseLCD:1``` and ```Lcd_DoubleBuffer:1```, all current devices with RCP); otherwise no answer (unknown command)
+- a request with more than 1 byte payload is not answered
+- reference decoder / screenshot tool (ASCII + PNG): ```claude/25/rcplcd.py``` in the firmware repo
+
+### 2.26.1 example info @ SG2 (Bocen 160 x 80)
+```
+xx:xx:xx.xxx -> 01 12 00 00 13
+                [RCP_START + GET_LCDBUFFER_REQ + payloadsize + CS]
+
+xx:xx:xx.xxx <- 01 52 00 00 53
+                [RCP_START + GET_LCDBUFFER_CNF + payloadsize + CS]
+
+xx:xx:xx.xxx <- 01 92 05 00 A0 50 0A 02 00 6E
+                [RCP_START + GET_LCDBUFFER_IND + payloadsize + width + height + pages + LCDType + flags + CS]
+```
+
+| bytes (hex)  | content   | value                        |
+|--------------|-----------|------------------------------|
+| ```A0```     | width     | = 160                        |
+| ```50```     | height    | = 80                         |
+| ```0A```     | pages     | = 10                         |
+| ```02```     | LCDType   | = 2 : Bocen BG16080          |
+| ```00```     | flags     | = not rotated                |
+
+Xiamen 128 x 64: ```01 92 05 00 80 40 08 00 00 5E```
+
+### 2.26.2 example page 0 @ SG2 (empty page)
+```
+xx:xx:xx.xxx -> 01 12 01 00 00 12
+                [RCP_START + GET_LCDBUFFER_REQ + payloadsize + page (0) + CS]
+
+xx:xx:xx.xxx <- 01 52 00 00 53
+                [RCP_START + GET_LCDBUFFER_CNF + payloadsize + CS]
+
+xx:xx:xx.xxx <- 01 92 A1 00 00 00 00 ... 00 32
+                [RCP_START + GET_LCDBUFFER_IND + payloadsize (161) + page (0) + 160 data bytes + CS]
+```
+
+### 2.26.3 example page out of range
+```
+xx:xx:xx.xxx -> 01 12 01 00 0A 18
+                [RCP_START + GET_LCDBUFFER_REQ + payloadsize + page (10) + CS]
+
+xx:xx:xx.xxx <- 01 52 00 00 53
+                [RCP_START + GET_LCDBUFFER_CNF + payloadsize + CS]
+
+xx:xx:xx.xxx <- 01 D2 01 00 0A D8
+                [RCP_START + GET_LCDBUFFER_ERR + payloadsize + page + CS]
+```
+
 <br>
 
 # 3 CLI Protocol (means Command Line Interface)
@@ -1531,6 +1653,7 @@ xx:xx:xx.xxx : no response from hmc !
         - [1.7 Time/Date formats in protocols](#17-timedate-formats-in-protocols-)
         - [1.7.1 Unix Timestamp unsigned 32 bit LE](#171-unix-timestamp-unsigned-32-bit-le)
         - [1.7.2 short Timestamp string](#172-short-timestamp-string)
+        - [1.8 RCP protocol version](#18-rcp-protocol-version)
     - [2. RCP Commands >_](#2-rcp-commands-_)
         - [2.1 RCP PING_REQ 00 hex : fast connection test or protocol detection](#21-rcp-ping_req-00-hex--fast-connection-test-or-protocol-detection)
             - [2.1.1 RCP Protocol ping short - fast connection test without serial number](#211-rcp-ping-short---fast-connection-test-without-serial-number)
@@ -1606,6 +1729,12 @@ xx:xx:xx.xxx : no response from hmc !
         - [2.24 SET_FNDEFAULT 32 hex : restore the factory curves admin](#224-set_fndefault-32-hex--restore-the-factory-curves-admin)
             - [2.24.1 example calibration curve 8](#2241-example-calibration-curve-8)
             - [2.24.2 example external sensor](#2242-example-external-sensor)
+        - [2.25 GET_RCPVERSION 07 hex : get the RCP protocol version](#225-get_rcpversion-07-hex--get-the-rcp-protocol-version)
+            - [2.25.1 example](#2251-example)
+        - [2.26 GET_LCDBUFFER 12 hex : read the display content LCD buffer](#226-get_lcdbuffer-12-hex--read-the-display-content-lcd-buffer)
+            - [2.26.1 example info @ SG2 Bocen 160 x 80](#2261-example-info--sg2-bocen-160-x-80)
+            - [2.26.2 example page 0 @ SG2 empty page](#2262-example-page-0--sg2-empty-page)
+            - [2.26.3 example page out of range](#2263-example-page-out-of-range)
     - [3 CLI Protocol (means Command Line Interface)](#3-cli-protocol-means-command-line-interface)
         - [2.1 CLI checksum calculation](#31-cli-checksum-calculation)
         - [3.2 CLI Ping short '&' without Serialnumber](#32-cli-ping-short--without-serialnumber)
