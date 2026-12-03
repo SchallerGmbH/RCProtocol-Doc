@@ -1,10 +1,10 @@
 # RCP Protocol (Command Interface) 
 
-**Version : 0.3** - ⚠️ 🚧 draft  
+**Version : 0.4** - ⚠️ 🚧 draft  
 
-**Date : 02.12.2026**
+**Date : 03.12.2026**
 
-**RCP protocol version : 1.0** (firmware, see [1.8](#18-rcp-protocol-version))
+**RCP protocol version : 1.1** (firmware, see [1.8](#18-rcp-protocol-version))
 
 ## History 📜
 
@@ -13,6 +13,7 @@
 |  0.1    | first release - ⚠️ 🚧 draft  | 09.06.2026 |
 |  0.2    | frame rules (1.2.1); GET_FNARRAY, GET_SNARRAY (new format), GET_DEVICEINFO (current structure, sub-commands), GET/SET_LSTIDX, GET_VARS documented; SET_FN error; new admin commands for calibration curves and sensors 0F, 10, 30, 11, 31, 32 (2.19 - 2.24) | 01.12.2026 |
 |  0.3    | RCP protocol version 1.0 (1.8); new commands GET_RCPVERSION 07 (2.25) and GET_LCDBUFFER 12 (2.26) | 02.12.2026 |
+|  0.4    | RCP protocol version 1.1: GET_LCDBUFFER snapshot flag (2.26), new commands GET_KEYS 13 (2.27) and SET_KEYS 33 (2.28) - remote keys | 03.12.2026 |
 
 ## Requirements ⫶☰
 - fast 🚀
@@ -37,7 +38,8 @@
 - ✅ remote Power Down - works on Uart only
 - ✅ read / write calibration curves and sensor curves, names and factory default - admin mode only, self-describing (2.19 - 2.24)
 - ✅ get the RCP protocol version (2.25)
-- ✅ read the display content (LCD buffer, screenshot) (2.26)
+- ✅ read the display content (LCD buffer, screenshot), optional snapshot without tearing (2.26)
+- ✅ remote keys: press, long press, hold and release every key (2.27, 2.28)
 
 ## Future Commands 🔮>_
 - ❌ starting of measurement (i.e. BMA)
@@ -209,11 +211,12 @@ Since 02.12.2026 the firmware has a protocol version ```[major, minor]```, read 
 
 - older firmware has no protocol version and does not answer ```07``` (no CNF): a host treats the timeout as "older than 1.0"
 - a host should accept a higher minor version (only additions) and refuse or warn on another major version
-- this document (version 0.3) and the protocol version are numbered separately
+- this document (version 0.4) and the protocol version are numbered separately
 
 | RCP protocol version | Firmware date | Changes                                                                                          |
 |----------------------|---------------|--------------------------------------------------------------------------------------------------|
 | 1.0                  | 02.12.2026    | first numbered version: all commands of chapter 2 incl. 0F, 10, 30, 11, 31, 32 and the new GET_RCPVERSION 07, GET_LCDBUFFER 12 |
+| 1.1                  | 03.12.2026    | GET_LCDBUFFER ```[page, flags]``` with snapshot flag, info flags bit 1; new GET_KEYS 13, SET_KEYS 33 (remote keys) |
 
 <br>
 
@@ -248,6 +251,8 @@ Since 02.12.2026 the firmware has a protocol version ```[major, minor]```, read 
 | ```31```  | SET_FNTEXT              | 🔒 set name of curve / sensor per language | [2.23](#223-set_fntext-31-hex--set-the-name-of-a-calibration-curve-or-sensor-admin)
 | ```32```  | SET_FNDEFAULT           | 🔒 restore factory curves                 | [2.24](#224-set_fndefault-32-hex--restore-the-factory-curves-admin)
 | ```12```  | GET_LCDBUFFER           | read the display content (LCD buffer)     | [2.26](#226-get_lcdbuffer-12-hex--read-the-display-content-lcd-buffer)
+| ```13```  | GET_KEYS                | get the keys, their roles and state       | [2.27](#227-get_keys-13-hex--get-the-keys-their-roles-and-state)
+| ```33```  | SET_KEYS                | press, hold or release keys remotely      | [2.28](#228-set_keys-33-hex--press-hold-or-release-keys-remotely)
 
 🔒 = admin mode only (menu admin level 2), see [2.19](#219-get_fndesc-0f-hex--describe-a-calibration-curve-or-sensor-admin)
 
@@ -1448,14 +1453,14 @@ xx:xx:xx.xxx -> 01 07 00 00 06
 xx:xx:xx.xxx <- 01 47 00 00 46
                 [RCP_START + GET_RCPVERSION_CNF + payloadsize + CS]
 
-xx:xx:xx.xxx <- 01 87 02 00 01 00 85
-                [RCP_START + GET_RCPVERSION_IND + payloadsize + major (1) + minor (0) + CS]
+xx:xx:xx.xxx <- 01 87 02 00 01 01 84
+                [RCP_START + GET_RCPVERSION_IND + payloadsize + major (1) + minor (1) + CS]
 ```
 
 | bytes (hex)  | content           | value                                  |
 |--------------|-------------------|----------------------------------------|
 | ```01```     | major             | = 1                                    |
-| ```00```     | minor             | = 0  -> RCP protocol version 1.0       |
+| ```01```     | minor             | = 1  -> RCP protocol version 1.1       |
 
 ## 2.26 GET_LCDBUFFER ```12``` (hex) : read the display content (LCD buffer)
 
@@ -1463,6 +1468,7 @@ The display content is read page by page (one page = 8 pixel rows), so every ans
 
 **request** : no payload -> **IND** : ```[width, height, pages, LCDType, flags]```  
 **request** : ```[page]``` -> **IND** : ```[page, width bytes]```  
+**request** : ```[page, flags]``` (protocol 1.1) -> **IND** : ```[page, width bytes]```  
 **ERR** : ```[page]``` if page >= pages
 
 | field    | description                                                                                       |
@@ -1471,14 +1477,16 @@ The display content is read page by page (one page = 8 pixel rows), so every ans
 | height   | pixel rows (64 or 80)                                                                             |
 | pages    | height / 8 (8 or 10)                                                                              |
 | LCDType  | 0 = Xiamen GDC12864L (ST7565R), 1 = Batron BTHQ128064 (ST7565R), 2 = Bocen BG16080 (ST75263S)     |
-| flags    | bit 0 = display rotated by 180° (the buffer holds the rotated picture), other bits 0              |
+| flags    | bit 0 = display rotated by 180° (the buffer holds the rotated picture), bit 1 = snapshot flag supported (protocol 1.1), other bits 0 |
 
 - page data: byte x = column x (0 = left), bit n = pixel row ```8 * page + n``` (bit 0 = top row of the page), 1 = pixel set (dark)
 - pixel (x, y) = ```(page[y / 8].data[x] >> (y % 8)) & 1```
-- read pages 0 .. pages-1 one after another; the picture can change between two pages (no snapshot)
+- read pages 0 .. pages-1 one after another; with ```[page]``` the picture can change between two pages (screen tearing)
+- request flags (protocol 1.1): bit 0 = snapshot, other bits reserved (send 0). With the snapshot bit page 0 copies the whole display buffer into a snapshot buffer, pages 1 .. pages-1 are read from this copy, so all pages show the same picture. The display keeps running (it is not frozen). The copy is taken between two drawing steps, never from a half-drawn screen. Always start with page 0; a page > 0 without an earlier snapshot takes a new one
+- firmware with protocol 1.0 does not answer ```[page, flags]```: check [GET_RCPVERSION](#225-get_rcpversion-07-hex--get-the-rcp-protocol-version) (≥ 1.1) or info flags bit 1 first
 - not admin-only
 - only available on devices with a display buffer (m2h ```UseLCD:1``` and ```Lcd_DoubleBuffer:1```, all current devices with RCP); otherwise no answer (unknown command)
-- a request with more than 1 byte payload is not answered
+- a request with more than 2 bytes payload is not answered
 - reference decoder / screenshot tool (ASCII + PNG): ```claude/25/rcplcd.py``` in the firmware repo
 
 ### 2.26.1 example info @ SG2 (Bocen 160 x 80)
@@ -1489,7 +1497,7 @@ xx:xx:xx.xxx -> 01 12 00 00 13
 xx:xx:xx.xxx <- 01 52 00 00 53
                 [RCP_START + GET_LCDBUFFER_CNF + payloadsize + CS]
 
-xx:xx:xx.xxx <- 01 92 05 00 A0 50 0A 02 00 6E
+xx:xx:xx.xxx <- 01 92 05 00 A0 50 0A 02 02 6C
                 [RCP_START + GET_LCDBUFFER_IND + payloadsize + width + height + pages + LCDType + flags + CS]
 ```
 
@@ -1499,9 +1507,9 @@ xx:xx:xx.xxx <- 01 92 05 00 A0 50 0A 02 00 6E
 | ```50```     | height    | = 80                         |
 | ```0A```     | pages     | = 10                         |
 | ```02```     | LCDType   | = 2 : Bocen BG16080          |
-| ```00```     | flags     | = not rotated                |
+| ```02```     | flags     | = snapshot supported (1.1), not rotated |
 
-Xiamen 128 x 64: ```01 92 05 00 80 40 08 00 00 5E```
+Xiamen 128 x 64: ```01 92 05 00 80 40 08 00 02 5C``` (protocol 1.0: flags ```00```)
 
 ### 2.26.2 example page 0 @ SG2 (empty page)
 ```
@@ -1525,6 +1533,160 @@ xx:xx:xx.xxx <- 01 52 00 00 53
 
 xx:xx:xx.xxx <- 01 D2 01 00 0A D8
                 [RCP_START + GET_LCDBUFFER_ERR + payloadsize + page + CS]
+```
+
+### 2.26.4 example snapshot readout @ SG2 (protocol 1.1)
+```
+xx:xx:xx.xxx -> 01 12 02 00 00 01 10
+                [RCP_START + GET_LCDBUFFER_REQ + payloadsize + page (0) + flags (01 = snapshot) + CS]
+                -> takes the snapshot
+
+xx:xx:xx.xxx <- 01 52 00 00 53
+                [RCP_START + GET_LCDBUFFER_CNF + payloadsize + CS]
+
+xx:xx:xx.xxx <- 01 92 A1 00 00 ... CS
+                [RCP_START + GET_LCDBUFFER_IND + payloadsize (161) + page (0) + 160 data bytes + CS]
+
+xx:xx:xx.xxx -> 01 12 02 00 01 01 11
+                [RCP_START + GET_LCDBUFFER_REQ + payloadsize + page (1) + flags (01 = snapshot) + CS]
+                -> from the snapshot of page 0
+...
+xx:xx:xx.xxx -> 01 12 02 00 09 01 19
+                [RCP_START + GET_LCDBUFFER_REQ + payloadsize + page (9) + flags (01 = snapshot) + CS]
+```
+
+## 2.27 GET_KEYS ```13``` (hex) : get the keys, their roles and state
+
+Protocol 1.1. Describes the keys of the device for [SET_KEYS](#228-set_keys-33-hex--press-hold-or-release-keys-remotely). All devices have at least 4 keys, the BMA has 8.
+
+**request** : no payload  
+**IND** : ```[NrOfKeys, tick, longticks, repeatticks, pressed, remote, role[NrOfKeys]]```
+
+| field       | description                                                                                   |
+|-------------|-----------------------------------------------------------------------------------------------|
+| NrOfKeys    | number of keys (4 .. 8), key n = bit n of a key mask                                          |
+| tick        | key scan period in ms (50)                                                                    |
+| longticks   | a key held this many ticks is a long press, then key repeat starts (8 = 400 ms)               |
+| repeatticks | key repeat period in ticks (4 = 200 ms)                                                       |
+| pressed     | key mask: keys pressed now (debounced, real or remote)                                        |
+| remote      | key mask: keys pressed by SET_KEYS now (0 = remote press finished)                            |
+| role[n]     | role bits of key n (one key can have several roles)                                           |
+
+| role bit | key                              |
+|----------|----------------------------------|
+| ```01``` | Esc                              |
+| ```02``` | Up                               |
+| ```04``` | Enter                            |
+| ```08``` | Down                             |
+| ```10``` | On/Off                           |
+| ```20``` | Start (BMA)                      |
+| ```40``` | Print (BMA)                      |
+| ```80``` | Save (BMA)                       |
+
+- not admin-only; only on devices with keys (all current devices with RCP); otherwise no answer (unknown command)
+- a request with payload is not answered
+
+### 2.27.1 example @ SG2 (4 keys, Enter is also On/Off)
+```
+xx:xx:xx.xxx -> 01 13 00 00 12
+                [RCP_START + GET_KEYS_REQ + payloadsize + CS]
+
+xx:xx:xx.xxx <- 01 53 00 00 52
+                [RCP_START + GET_KEYS_CNF + payloadsize + CS]
+
+xx:xx:xx.xxx <- 01 93 0A 00 04 32 08 04 00 00 01 02 14 08 BD
+                [RCP_START + GET_KEYS_IND + payloadsize + NrOfKeys + tick + longticks + repeatticks + pressed + remote + 4 roles + CS]
+```
+
+| bytes (hex)        | content     | value                                  |
+|--------------------|-------------|----------------------------------------|
+| ```04```           | NrOfKeys    | = 4                                    |
+| ```32```           | tick        | = 50 ms                                |
+| ```08```           | longticks   | = 8 -> long press after 400 ms         |
+| ```04```           | repeatticks | = 4 -> repeat every 200 ms             |
+| ```00```           | pressed     | = no key pressed                       |
+| ```00```           | remote      | = no remote key                        |
+| ```01 02 14 08```  | roles       | key 0 Esc, key 1 Up, key 2 Enter + On/Off, key 3 Down |
+
+BMA (8 keys): ```01 93 0E 00 08 32 08 04 00 00 01 02 04 08 10 20 40 80 55```
+
+## 2.28 SET_KEYS ```33``` (hex) : press, hold or release keys remotely
+
+Protocol 1.1. The device presses the keys itself for the given time, so the transfer time (USB, Bluetooth) does not change the length of the press. The keys go through the same debouncing as real keys: short press, long press, key repeat and key combinations work like on the device.
+
+**request** : ```[mask]``` -> short press (100 ms)  
+**request** : ```[mask, time LSB, time MSB]``` -> press for time ms  
+**IND** : ```[mask, time LSB, time MSB]```  
+**ERR** : ```[reason, valid mask]```
+
+| field | description                                                                                                   |
+|-------|---------------------------------------------------------------------------------------------------------------|
+| mask  | keys to press, bit n = key n (see [GET_KEYS](#227-get_keys-13-hex--get-the-keys-their-roles-and-state)); several bits = key combination; ```00``` = release all remote keys |
+| time  | unsigned 16 bit LE, ms; rounded up to 50 ms, at least 100 ms; ≥ 400 ms = long press + key repeat; ```FFFF``` = hold until the next SET_KEYS |
+
+| ERR reason | description                                                            |
+|------------|------------------------------------------------------------------------|
+| ```01```   | mask has a bit ≥ NrOfKeys (valid mask = ```(1 << NrOfKeys) - 1```)     |
+| ```02```   | keyboard not ready (device in power down)                              |
+
+- a new SET_KEYS replaces the running one (mask and time)
+- not admin-only; restarts the power-off timer
+- the press ends after time; to wait for the end, read ```remote``` with GET_KEYS (```00``` = finished)
+- power down and wake up release the remote keys
+- other payload sizes are not answered
+
+### 2.28.1 example short press Down @ SG2
+```
+xx:xx:xx.xxx -> 01 33 01 00 08 3B
+                [RCP_START + SET_KEYS_REQ + payloadsize + mask (key 3) + CS]
+
+xx:xx:xx.xxx <- 01 73 00 00 72
+                [RCP_START + SET_KEYS_CNF + payloadsize + CS]
+
+xx:xx:xx.xxx <- 01 B3 03 00 08 64 00 DD
+                [RCP_START + SET_KEYS_IND + payloadsize + mask + time (100 ms) + CS]
+```
+
+### 2.28.2 example long press Enter @ SG2 (1 s)
+```
+xx:xx:xx.xxx -> 01 33 03 00 04 E8 03 DE
+                [RCP_START + SET_KEYS_REQ + payloadsize + mask (key 2) + time (1000 ms) + CS]
+
+xx:xx:xx.xxx <- 01 73 00 00 72
+                [RCP_START + SET_KEYS_CNF + payloadsize + CS]
+
+xx:xx:xx.xxx <- 01 B3 03 00 04 E8 03 5E
+                [RCP_START + SET_KEYS_IND + payloadsize + mask + time + CS]
+```
+
+### 2.28.3 example hold Up, then release @ SG2
+```
+xx:xx:xx.xxx -> 01 33 03 00 02 FF FF 33
+                [RCP_START + SET_KEYS_REQ + payloadsize + mask (key 1) + time (FFFF = hold) + CS]
+
+xx:xx:xx.xxx <- 01 73 00 00 72
+xx:xx:xx.xxx <- 01 B3 03 00 02 FF FF B3
+                [CNF, IND]
+                ... Up repeats every 200 ms ...
+
+xx:xx:xx.xxx -> 01 33 01 00 00 33
+                [RCP_START + SET_KEYS_REQ + payloadsize + mask (00 = release) + CS]
+
+xx:xx:xx.xxx <- 01 73 00 00 72
+xx:xx:xx.xxx <- 01 B3 03 00 00 64 00 D5
+                [CNF, IND]
+```
+
+### 2.28.4 example key out of range @ SG2
+```
+xx:xx:xx.xxx -> 01 33 01 00 10 23
+                [RCP_START + SET_KEYS_REQ + payloadsize + mask (key 4) + CS]
+
+xx:xx:xx.xxx <- 01 73 00 00 72
+                [RCP_START + SET_KEYS_CNF + payloadsize + CS]
+
+xx:xx:xx.xxx <- 01 F3 02 00 01 0F FE
+                [RCP_START + SET_KEYS_ERR + payloadsize + reason (1) + valid mask (0F) + CS]
 ```
 
 <br>
@@ -1735,6 +1897,14 @@ xx:xx:xx.xxx : no response from hmc !
             - [2.26.1 example info @ SG2 Bocen 160 x 80](#2261-example-info--sg2-bocen-160-x-80)
             - [2.26.2 example page 0 @ SG2 empty page](#2262-example-page-0--sg2-empty-page)
             - [2.26.3 example page out of range](#2263-example-page-out-of-range)
+            - [2.26.4 example snapshot readout @ SG2 protocol 1.1](#2264-example-snapshot-readout--sg2-protocol-11)
+        - [2.27 GET_KEYS 13 hex : get the keys, their roles and state](#227-get_keys-13-hex--get-the-keys-their-roles-and-state)
+            - [2.27.1 example @ SG2 4 keys, Enter is also On/Off](#2271-example--sg2-4-keys-enter-is-also-onoff)
+        - [2.28 SET_KEYS 33 hex : press, hold or release keys remotely](#228-set_keys-33-hex--press-hold-or-release-keys-remotely)
+            - [2.28.1 example short press Down @ SG2](#2281-example-short-press-down--sg2)
+            - [2.28.2 example long press Enter @ SG2 1 s](#2282-example-long-press-enter--sg2-1-s)
+            - [2.28.3 example hold Up, then release @ SG2](#2283-example-hold-up-then-release--sg2)
+            - [2.28.4 example key out of range @ SG2](#2284-example-key-out-of-range--sg2)
     - [3 CLI Protocol (means Command Line Interface)](#3-cli-protocol-means-command-line-interface)
         - [2.1 CLI checksum calculation](#31-cli-checksum-calculation)
         - [3.2 CLI Ping short '&' without Serialnumber](#32-cli-ping-short--without-serialnumber)
