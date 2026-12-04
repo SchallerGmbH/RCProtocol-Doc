@@ -1,10 +1,10 @@
 # RCP Protocol (Command Interface) 
 
-**Version : 0.4** - ⚠️ 🚧 draft  
+**Version : 0.5** - ⚠️ 🚧 draft  
 
 **Date : 03.12.2026**
 
-**RCP protocol version : 1.1** (firmware, see [1.8](#18-rcp-protocol-version))
+**RCP protocol version : 1.3** (firmware, see [1.8](#18-rcp-protocol-version))
 
 ## History 📜
 
@@ -14,6 +14,7 @@
 |  0.2    | frame rules (1.2.1); GET_FNARRAY, GET_SNARRAY (new format), GET_DEVICEINFO (current structure, sub-commands), GET/SET_LSTIDX, GET_VARS documented; SET_FN error; new admin commands for calibration curves and sensors 0F, 10, 30, 11, 31, 32 (2.19 - 2.24) | 01.12.2026 |
 |  0.3    | RCP protocol version 1.0 (1.8); new commands GET_RCPVERSION 07 (2.25) and GET_LCDBUFFER 12 (2.26) | 02.12.2026 |
 |  0.4    | RCP protocol version 1.1: GET_LCDBUFFER snapshot flag (2.26), new commands GET_KEYS 13 (2.27) and SET_KEYS 33 (2.28) - remote keys | 03.12.2026 |
+|  0.5    | RCP protocol version 1.2 and 1.3 (1.8); new log commands GET_LOGINFO 14 (2.29), GET_LOGREC 15 (2.30), SET_LOGDEL 34 (2.31), SET_LOGCLEAR 35 (2.32) | 03.12.2026 |
 
 ## Requirements ⫶☰
 - fast 🚀
@@ -29,7 +30,7 @@
 - ✅ selection of calibration curves
 - ✅ execute adjust (offset ?)
 - ✅ get actual measured values (display)
-- ✅ send after action (auto-send / "Online Senden") - replacement for Log
+- ✅ send after action (auto-send / "Online Senden") - replacement for Log; since protocol 1.3 the measurements are stored in the logs in RCP mode and no ```&M``` is sent
 - ✅ get and set date + time (seconds since 1970 : [see unixtimestamp](https://www.unixtimestamp.com))
 - ✅ get and set date + time by string (formating as with "&d" command "yy.mm.dd HH:MM:SS")
 - ✅ get and set display menu language
@@ -40,12 +41,10 @@
 - ✅ get the RCP protocol version (2.25)
 - ✅ read the display content (LCD buffer, screenshot), optional snapshot without tearing (2.26)
 - ✅ remote keys: press, long press, hold and release every key (2.27, 2.28)
+- ✅ read the logs (manual and auto log) self-describing, delete a series, clear the logs (2.29 - 2.32)
 
 ## Future Commands 🔮>_
 - ❌ starting of measurement (i.e. BMA)
-- ❌ get last measured values - Logs
-- ❌ clear last measured and stored values - Logs
-- ❌ clear all measured and stored values - Logs
 - ❌ lock / unklock keys for display menu
 - ❌ enable / disable auto-send function 
 - ❌ framecounter for bigger messages
@@ -211,12 +210,14 @@ Since 02.12.2026 the firmware has a protocol version ```[major, minor]```, read 
 
 - older firmware has no protocol version and does not answer ```07``` (no CNF): a host treats the timeout as "older than 1.0"
 - a host should accept a higher minor version (only additions) and refuse or warn on another major version
-- this document (version 0.4) and the protocol version are numbered separately
+- this document (version 0.5) and the protocol version are numbered separately
 
 | RCP protocol version | Firmware date | Changes                                                                                          |
 |----------------------|---------------|--------------------------------------------------------------------------------------------------|
 | 1.0                  | 02.12.2026    | first numbered version: all commands of chapter 2 incl. 0F, 10, 30, 11, 31, 32 and the new GET_RCPVERSION 07, GET_LCDBUFFER 12 |
 | 1.1                  | 03.12.2026    | GET_LCDBUFFER ```[page, flags]``` with snapshot flag, info flags bit 1; new GET_KEYS 13, SET_KEYS 33 (remote keys) |
+| 1.2                  | 03.12.2026    | GET_MEASUREMENT: ERR ```[01]``` while there is no valid measurement (menu open, measurement starting): retry later; SET_FN: ERR for an index ≥ NrOfFn |
+| 1.3                  | 03.12.2026    | new GET_LOGINFO 14, GET_LOGREC 15, SET_LOGDEL 34, SET_LOGCLEAR 35 (logs); auto-send in RCP mode stores the measurements in the logs, no ```&M``` |
 
 <br>
 
@@ -253,6 +254,10 @@ Since 02.12.2026 the firmware has a protocol version ```[major, minor]```, read 
 | ```12```  | GET_LCDBUFFER           | read the display content (LCD buffer)     | [2.26](#226-get_lcdbuffer-12-hex--read-the-display-content-lcd-buffer)
 | ```13```  | GET_KEYS                | get the keys, their roles and state       | [2.27](#227-get_keys-13-hex--get-the-keys-their-roles-and-state)
 | ```33```  | SET_KEYS                | press, hold or release keys remotely      | [2.28](#228-set_keys-33-hex--press-hold-or-release-keys-remotely)
+| ```14```  | GET_LOGINFO             | get the state of the logs                 | [2.29](#229-get_loginfo-14-hex--get-the-state-of-the-logs)
+| ```15```  | GET_LOGREC              | read the log records                      | [2.30](#230-get_logrec-15-hex--read-the-log-records)
+| ```34```  | SET_LOGDEL              | delete a series or a record               | [2.31](#231-set_logdel-34-hex--delete-a-series-or-a-record)
+| ```35```  | SET_LOGCLEAR            | clear a log                               | [2.32](#232-set_logclear-35-hex--clear-a-log)
 
 🔒 = admin mode only (menu admin level 2), see [2.19](#219-get_fndesc-0f-hex--describe-a-calibration-curve-or-sensor-admin)
 
@@ -1689,6 +1694,203 @@ xx:xx:xx.xxx <- 01 F3 02 00 01 0F FE
                 [RCP_START + SET_KEYS_ERR + payloadsize + reason (1) + valid mask (0F) + CS]
 ```
 
+## 2.29 GET_LOGINFO ```14``` (hex) : get the state of the logs
+
+Protocol 1.3, all user levels. The device has two logs in the external EEPROM: the **manual log** (log 0, stored with the Save key) and the **auto log** (log 1, stored by the timer while the auto log is on). A log holds series: a header (name, batch, user, calibration curve, sensor, start, end, averages) followed by its samples.
+
+**request** : no payload  
+**IND** : ```[format, flags, start u32, end u32, free u32, used man u32, used auto u32, samples man u16, samples auto u16]``` (26 bytes, all LE)
+
+| field        | description                                                                                       |
+|--------------|---------------------------------------------------------------------------------------------------|
+| format       | ```01``` = text format of [GET_LOGREC](#230-get_logrec-15-hex--read-the-log-records) (tags below) |
+| flags        | bit 0: external EEPROM usable (logging possible); bit 1: auto log running; bit 2: busy (log view / edit / output open on the device: [SET_LOGDEL](#231-set_logdel-34-hex--delete-a-series-or-a-record) and [SET_LOGCLEAR](#232-set_logclear-35-hex--clear-a-log) are refused) |
+| start, end   | address range of the log area in the external EEPROM                                              |
+| free         | free bytes between the two logs                                                                   |
+| used         | bytes used by the log, deleted records included                                                   |
+| samples      | number of samples of the running series (```0``` = no series running)                             |
+
+### 2.29.1 example @ SG2 (manual log: 1 series with 2 samples, auto log: 1 series with 3 samples)
+⚠️ computed example (not captured yet)
+```
+xx:xx:xx.xxx -> 01 14 00 00 15
+                [RCP_START + GET_LOGINFO_REQ + payloadsize + CS]
+
+xx:xx:xx.xxx <- 01 54 00 00 55
+                [RCP_START + GET_LOGINFO_CNF + payloadsize + CS]
+
+xx:xx:xx.xxx <- 01 94 1A 00 01 01 60 B5 08 00 00 F8 0B 00 D6 41 03 00 66 00 00 00 64 00
+                00 00 02 00 03 00 36
+                [RCP_START + GET_LOGINFO_IND + payloadsize + format + flags + start + end + free + used man + used auto + samples man + samples auto + CS]
+```
+
+<br>
+
+## 2.30 GET_LOGREC ```15``` (hex) : read the log records
+
+Protocol 1.3, all user levels. Reads the records of one log, oldest first, in as many requests as needed. Every record comes as a text with tags, values formatted like on the display and in the log output of the device (decimals and unit from the device configuration): the host needs neither the record layout in the memory nor the device configuration.
+
+**request** : ```[log, maxlen]``` -> start with the oldest record  
+**request** : ```[log, maxlen, cursor (15 bytes)]``` -> continue  
+**IND** : ```[log, cursor (15 bytes), n, n x [kind, addr u32, len, text]]```  
+**ERR** : ```[log, code]```
+
+| field   | description                                                                                                       |
+|---------|-------------------------------------------------------------------------------------------------------------------|
+| log     | ```00``` manual log, ```01``` auto log                                                                            |
+| maxlen  | max. IND payload size; ```00``` = 251 (maximum); Bluetooth: 243 or less; values below 39 are raised to 39          |
+| cursor  | where to continue: send it back **unchanged** with the next request (the content is internal to the device). Its first 4 bytes (LE) are ```FFFFFFFF``` at the end of the log |
+| n       | number of records in this answer; ```00``` is possible (end of the log, or only deleted records read: max. 64 records are read per request) |
+| kind    | ```48``` 'H' series header, ```4C``` 'L' manual sample, ```53``` 'S' auto sample                                 |
+| addr    | address of the record (u32 LE): for [SET_LOGDEL](#231-set_logdel-34-hex--delete-a-series-or-a-record)          |
+| len     | text length (no terminator)                                                                                       |
+| text    | ```&``` + tag + value, see the table below (ISO-8859-1)                                                          |
+
+- the device puts as many records into one answer as fit into maxlen; a single record longer than maxlen is cut
+- deleted records are left out; fields hidden in the device configuration are left out (the tags are optional)
+- the logs may grow between two requests: new records are read with the next request
+- ```&``` in a text (name, batch, user) is sent as ```+```; trailing blanks are removed
+
+| tag  | header 'H'                                                                       | sample 'L' / 'S'                                              |
+|------|----------------------------------------------------------------------------------|---------------------------------------------------------------|
+| &L   | name (supplier / wood)                                                           | –                                                             |
+| &C   | batch number                                                                     | –                                                             |
+| &U   | user                                                                             | –                                                             |
+| &n   | calibration curve index in hex (name: [GET_FNNAME](#210-rcp-get_fnname-08-hex--get-device-calibration-curve-nroffnfncidx-and-string)) | – |
+| &x   | sensor index 0..NrOfSens-1 in hex (name: [GET_SNNAME](#212-rcp-get_snname-09-hex--get-device-sensor-name-string--nrofsensfncidx-and-string)) | – |
+| &D   | start, ```yy.mm.dd HH:MM:SS``` ([1.7.2](#172-short-timestamp-string))           | 'L': time stored with the sample; 'S': start + (number − 1) × interval |
+| &E   | end, ```yy.mm.dd HH:MM:SS```                                                     | –                                                             |
+| &P   | interval in seconds (auto log only)                                              | –                                                             |
+| &Z   | number of samples                                                                | sample number 1, 2, …                                         |
+| &F   | average moisture (```&H``` on devices showing the moisture in mH)                | moisture (```&H```)                                           |
+| &T   | average temperature                                                              | temperature                                                   |
+| &W &G &B &A | weight devices only: weight, moisture content, bulk weight, atro weight    | same                                                          |
+
+| ERR code | description                                                                                   |
+|----------|-----------------------------------------------------------------------------------------------|
+| ```01``` | log not 0 or 1                                                                                |
+| ```02``` | the cursor does not point to a record (log cleared in the meantime): start again without cursor |
+| ```03``` | no external EEPROM (device runs without logs)                                                 |
+
+- other payload sizes are not answered
+- the text format is not the same as the CLI log output (```&s```, ```&S```: columns with tabulators, names instead of indices, checksum handshake per record)
+
+### 2.30.1 example read the manual log with maxlen 120 @ SG2 (1 series, 2 samples)
+⚠️ computed example (not captured yet). The 1st answer has only the header (105 bytes), the next record would not fit into 120 bytes; the 2nd answer has both samples (103 bytes) and the end cursor.
+```
+xx:xx:xx.xxx -> 01 15 02 00 00 78 6E
+                [RCP_START + GET_LOGREC_REQ + payloadsize + log (0 = manual) + maxlen (120) + CS]
+
+xx:xx:xx.xxx <- 01 55 00 00 54
+                [RCP_START + GET_LOGREC_CNF + payloadsize + CS]
+
+xx:xx:xx.xxx <- 01 95 69 00 00 B2 B5 08 00 00 00 03 24 41 11 6B 00 00 00 00 01 48 60 B5
+                08 00 52 26 4C 46 69 63 68 74 65 26 43 34 37 31 31 26 55 41 57 26 6E 30
+                33 26 78 30 30 26 44 32 36 2E 31 32 2E 30 33 20 31 30 3A 31 35 3A 30 30
+                26 45 32 36 2E 31 32 2E 30 33 20 31 30 3A 31 38 3A 33 30 26 5A 32 26 46
+                31 34 2E 32 25 26 54 32 31 2E 35 B0 43 E5
+                [RCP_START + GET_LOGREC_IND + payloadsize + log + cursor (15) + n (1) + kind 'H' + addr + len + text + CS]
+
+xx:xx:xx.xxx -> 01 15 11 00 00 78 B2 B5 08 00 00 00 03 24 41 11 6B 00 00 00 00 6E
+                [RCP_START + GET_LOGREC_REQ + payloadsize + log + maxlen + cursor (as received) + CS]
+
+xx:xx:xx.xxx <- 01 55 00 00 54
+                [CNF]
+
+xx:xx:xx.xxx <- 01 95 67 00 00 FF FF FF FF 02 00 03 24 41 11 6B 00 00 00 00 02 4C B2 B5
+                08 00 25 26 5A 31 26 44 32 36 2E 31 32 2E 30 33 20 31 30 3A 31 35 3A 30
+                30 26 46 31 34 2E 30 25 26 54 32 31 2E 34 B0 43 4C BC B5 08 00 25 26 5A
+                32 26 44 32 36 2E 31 32 2E 30 33 20 31 30 3A 31 38 3A 33 30 26 46 31 34
+                2E 34 25 26 54 32 31 2E 36 B0 43 EA
+                [RCP_START + GET_LOGREC_IND + payloadsize + log + cursor (addr FFFFFFFF = end) + n (2) + 2 x (kind 'L' + addr + len + text) + CS]
+```
+
+texts of the 3 records:
+```
+H 0008B560 "&LFichte&C4711&UAW&n03&x00&D26.12.03 10:15:00&E26.12.03 10:18:30&Z2&F14.2%&T21.5°C"
+L 0008B5B2 "&Z1&D26.12.03 10:15:00&F14.0%&T21.4°C"
+L 0008B5BC "&Z2&D26.12.03 10:18:30&F14.4%&T21.6°C"
+```
+
+### 2.30.2 example old cursor after the log was cleared
+⚠️ computed example (not captured yet)
+```
+xx:xx:xx.xxx -> 01 15 11 00 00 00 B2 B5 08 00 00 00 03 24 41 11 6B 00 00 00 00 16
+                [RCP_START + GET_LOGREC_REQ + payloadsize + log + maxlen (0 = 251) + old cursor + CS]
+
+xx:xx:xx.xxx <- 01 55 00 00 54
+                [CNF]
+
+xx:xx:xx.xxx <- 01 D5 02 00 00 02 D4
+                [RCP_START + GET_LOGREC_ERR + payloadsize + log + code (2 = no valid record: start again) + CS]
+```
+
+<br>
+
+## 2.31 SET_LOGDEL ```34``` (hex) : delete a series or a record
+
+Protocol 1.3, all user levels. Marks a record as deleted, like the edit log menu of the device. A header deletes the whole series (header and samples). The memory is not freed (only [SET_LOGCLEAR](#232-set_logclear-35-hex--clear-a-log) does that). Deleting the running series ends it: the next sample starts a new series.
+
+**request** : ```[log, addr u32]``` (addr from [GET_LOGREC](#230-get_logrec-15-hex--read-the-log-records))  
+**IND** : ```[log, addr u32, count u16]``` (count = records marked)  
+**ERR** : ```[log, code]```
+
+| ERR code | description                                                                 |
+|----------|-----------------------------------------------------------------------------|
+| ```01``` | log not 0 or 1                                                              |
+| ```02``` | no valid record at addr                                                     |
+| ```03``` | no external EEPROM                                                          |
+| ```04``` | busy: log view / edit / output open on the device, try again later          |
+
+### 2.31.1 example delete the series of 2.30.1
+⚠️ computed example (not captured yet)
+```
+xx:xx:xx.xxx -> 01 34 05 00 00 60 B5 08 00 ED
+                [RCP_START + SET_LOGDEL_REQ + payloadsize + log (0) + addr (0008B560 = header) + CS]
+
+xx:xx:xx.xxx <- 01 74 00 00 75
+                [RCP_START + SET_LOGDEL_CNF + payloadsize + CS]
+
+xx:xx:xx.xxx <- 01 B4 07 00 00 60 B5 08 00 03 00 6C
+                [RCP_START + SET_LOGDEL_IND + payloadsize + log + addr + count (3 = header + 2 samples) + CS]
+```
+
+### 2.31.2 example log view open on the device
+⚠️ computed example (not captured yet)
+```
+xx:xx:xx.xxx -> 01 34 05 00 00 60 B5 08 00 ED
+                [RCP_START + SET_LOGDEL_REQ + payloadsize + log + addr + CS]
+
+xx:xx:xx.xxx <- 01 74 00 00 75
+                [CNF]
+
+xx:xx:xx.xxx <- 01 F4 02 00 00 04 F3
+                [RCP_START + SET_LOGDEL_ERR + payloadsize + log + code (4 = busy) + CS]
+```
+
+<br>
+
+## 2.32 SET_LOGCLEAR ```35``` (hex) : clear a log
+
+Protocol 1.3, all user levels. Clears the manual and/or the auto log, like the clear menu of the device (CLI: ```&c```, ```&C```).
+
+**request** : ```[mask]``` bit 0 = manual log, bit 1 = auto log  
+**IND** : ```[mask]```  
+**ERR** : ```[mask, code]``` (codes as [SET_LOGDEL](#231-set_logdel-34-hex--delete-a-series-or-a-record); ```01``` = mask 0 or > 3)
+
+### 2.32.1 example clear both logs
+⚠️ computed example (not captured yet)
+```
+xx:xx:xx.xxx -> 01 35 01 00 03 36
+                [RCP_START + SET_LOGCLEAR_REQ + payloadsize + mask (3 = manual + auto) + CS]
+
+xx:xx:xx.xxx <- 01 75 00 00 74
+                [RCP_START + SET_LOGCLEAR_CNF + payloadsize + CS]
+
+xx:xx:xx.xxx <- 01 B5 01 00 03 B6
+                [RCP_START + SET_LOGCLEAR_IND + payloadsize + mask + CS]
+```
+
 <br>
 
 # 3 CLI Protocol (means Command Line Interface)
@@ -1905,6 +2107,16 @@ xx:xx:xx.xxx : no response from hmc !
             - [2.28.2 example long press Enter @ SG2 1 s](#2282-example-long-press-enter--sg2-1-s)
             - [2.28.3 example hold Up, then release @ SG2](#2283-example-hold-up-then-release--sg2)
             - [2.28.4 example key out of range @ SG2](#2284-example-key-out-of-range--sg2)
+        - [2.29 GET_LOGINFO 14 hex : get the state of the logs](#229-get_loginfo-14-hex--get-the-state-of-the-logs)
+            - [2.29.1 example @ SG2](#2291-example--sg2-manual-log-1-series-with-2-samples-auto-log-1-series-with-3-samples)
+        - [2.30 GET_LOGREC 15 hex : read the log records](#230-get_logrec-15-hex--read-the-log-records)
+            - [2.30.1 example read the manual log with maxlen 120 @ SG2](#2301-example-read-the-manual-log-with-maxlen-120--sg2-1-series-2-samples)
+            - [2.30.2 example old cursor after the log was cleared](#2302-example-old-cursor-after-the-log-was-cleared)
+        - [2.31 SET_LOGDEL 34 hex : delete a series or a record](#231-set_logdel-34-hex--delete-a-series-or-a-record)
+            - [2.31.1 example delete the series of 2.30.1](#2311-example-delete-the-series-of-2301)
+            - [2.31.2 example log view open on the device](#2312-example-log-view-open-on-the-device)
+        - [2.32 SET_LOGCLEAR 35 hex : clear a log](#232-set_logclear-35-hex--clear-a-log)
+            - [2.32.1 example clear both logs](#2321-example-clear-both-logs)
     - [3 CLI Protocol (means Command Line Interface)](#3-cli-protocol-means-command-line-interface)
         - [2.1 CLI checksum calculation](#31-cli-checksum-calculation)
         - [3.2 CLI Ping short '&' without Serialnumber](#32-cli-ping-short--without-serialnumber)
