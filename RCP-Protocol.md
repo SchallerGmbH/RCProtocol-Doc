@@ -1,10 +1,10 @@
 # RCP Protocol (Command Interface) 
 
-**Version : 0.5** - ⚠️ 🚧 draft  
+**Version : 0.6** - ⚠️ 🚧 draft  
 
-**Date : 03.12.2026**
+**Date : 04.12.2026**
 
-**RCP protocol version : 1.3** (firmware, see [1.8](#18-rcp-protocol-version))
+**RCP protocol version : 1.4** (firmware, see [1.8](#18-rcp-protocol-version))
 
 ## History 📜
 
@@ -15,6 +15,7 @@
 |  0.3    | RCP protocol version 1.0 (1.8); new commands GET_RCPVERSION 07 (2.25) and GET_LCDBUFFER 12 (2.26) | 02.12.2026 |
 |  0.4    | RCP protocol version 1.1: GET_LCDBUFFER snapshot flag (2.26), new commands GET_KEYS 13 (2.27) and SET_KEYS 33 (2.28) - remote keys | 03.12.2026 |
 |  0.5    | RCP protocol version 1.2 and 1.3 (1.8); new log commands GET_LOGINFO 14 (2.29), GET_LOGREC 15 (2.30), SET_LOGDEL 34 (2.31), SET_LOGCLEAR 35 (2.32) | 03.12.2026 |
+|  0.6    | RCP protocol version 1.4 (1.8): GET_LCDBUFFER whole buffer in one frame (2.26.5, 2.26.6), frame rule for answers > 251 bytes (1.2.1), GET_LOGINFO erase fields (2.29), new SET_LOGERASE 36 (2.33) | 04.12.2026 |
 
 ## Requirements ⫶☰
 - fast 🚀
@@ -39,9 +40,9 @@
 - ✅ remote Power Down - works on Uart only
 - ✅ read / write calibration curves and sensor curves, names and factory default - admin mode only, self-describing (2.19 - 2.24)
 - ✅ get the RCP protocol version (2.25)
-- ✅ read the display content (LCD buffer, screenshot), optional snapshot without tearing (2.26)
+- ✅ read the display content (LCD buffer, screenshot), optional snapshot without tearing, whole buffer in one frame over USB/UART (2.26)
 - ✅ remote keys: press, long press, hold and release every key (2.27, 2.28)
-- ✅ read the logs (manual and auto log) self-describing, delete a series, clear the logs (2.29 - 2.32)
+- ✅ read the logs (manual and auto log) self-describing, delete a series, clear the logs (2.29 - 2.32), erase the log area with FF (2.33)
 
 ## Future Commands 🔮>_
 - ❌ starting of measurement (i.e. BMA)
@@ -111,7 +112,7 @@ There are four differerent message groups.
 
 | rule                       | description                                                                          |
 |----------------------------|--------------------------------------------------------------------------------------|
-| max. payload               | 251 bytes (RX/TX buffer 256 bytes - 5 bytes overhead); a request with a larger length is dropped |
+| max. payload               | 251 bytes (RX/TX buffer 256 bytes - 5 bytes overhead); a request with a larger length is dropped. Exception (protocol 1.4): the answer of [GET_LCDBUFFER ```[FF]```](#2265-example-whole-buffer-in-one-frame--sg2-protocol-14) is longer (up to 1606 bytes payload) - a host must accept the full 16 bit length for it |
 | timeout                    | a frame is dropped if no byte is received for 500 ms                                 |
 | checksum error             | the frame is dropped, no answer                                                      |
 | one request at a time      | send the next request after the IND/ERR of the previous one (frames sent back-to-back are processed one after another since 01.12.2026) |
@@ -210,7 +211,7 @@ Since 02.12.2026 the firmware has a protocol version ```[major, minor]```, read 
 
 - older firmware has no protocol version and does not answer ```07``` (no CNF): a host treats the timeout as "older than 1.0"
 - a host should accept a higher minor version (only additions) and refuse or warn on another major version
-- this document (version 0.5) and the protocol version are numbered separately
+- this document (version 0.6) and the protocol version are numbered separately
 
 | RCP protocol version | Firmware date | Changes                                                                                          |
 |----------------------|---------------|--------------------------------------------------------------------------------------------------|
@@ -218,6 +219,7 @@ Since 02.12.2026 the firmware has a protocol version ```[major, minor]```, read 
 | 1.1                  | 03.12.2026    | GET_LCDBUFFER ```[page, flags]``` with snapshot flag, info flags bit 1; new GET_KEYS 13, SET_KEYS 33 (remote keys) |
 | 1.2                  | 03.12.2026    | GET_MEASUREMENT: ERR ```[01]``` while there is no valid measurement (menu open, measurement starting): retry later; SET_FN: ERR for an index ≥ NrOfFn |
 | 1.3                  | 03.12.2026    | new GET_LOGINFO 14, GET_LOGREC 15, SET_LOGDEL 34, SET_LOGCLEAR 35 (logs); auto-send in RCP mode stores the measurements in the logs, no ```&M``` |
+| 1.4                  | 04.12.2026    | GET_LCDBUFFER ```[FF]```: whole display buffer in one frame (USB/UART only, info flags bit 2); GET_LOGINFO: flags bit 3 + erase left (30 bytes); new SET_LOGERASE 36 |
 
 <br>
 
@@ -258,6 +260,7 @@ Since 02.12.2026 the firmware has a protocol version ```[major, minor]```, read 
 | ```15```  | GET_LOGREC              | read the log records                      | [2.30](#230-get_logrec-15-hex--read-the-log-records)
 | ```34```  | SET_LOGDEL              | delete a series or a record               | [2.31](#231-set_logdel-34-hex--delete-a-series-or-a-record)
 | ```35```  | SET_LOGCLEAR            | clear a log                               | [2.32](#232-set_logclear-35-hex--clear-a-log)
+| ```36```  | SET_LOGERASE            | erase the log area (fill with FF)         | [2.33](#233-set_logerase-36-hex--erase-the-log-area-fill-with-ff)
 
 🔒 = admin mode only (menu admin level 2), see [2.19](#219-get_fndesc-0f-hex--describe-a-calibration-curve-or-sensor-admin)
 
@@ -1469,12 +1472,13 @@ xx:xx:xx.xxx <- 01 87 02 00 01 01 84
 
 ## 2.26 GET_LCDBUFFER ```12``` (hex) : read the display content (LCD buffer)
 
-The display content is read page by page (one page = 8 pixel rows), so every answer fits into one frame (and into one BLE packet).
+The display content is read page by page (one page = 8 pixel rows), so every answer fits into one frame (and into one BLE packet). Since protocol 1.4 a wired interface (USB, UART) can read the whole buffer in one frame with ```[FF]``` (fast updates, 2.26.5).
 
 **request** : no payload -> **IND** : ```[width, height, pages, LCDType, flags]```  
 **request** : ```[page]``` -> **IND** : ```[page, width bytes]```  
 **request** : ```[page, flags]``` (protocol 1.1) -> **IND** : ```[page, width bytes]```  
-**ERR** : ```[page]``` if page >= pages
+**request** : ```[FF]``` (protocol 1.4, USB/UART only) -> **IND** : ```[FF, width, height, pages, LCDType, flags, pages * width bytes]```  
+**ERR** : ```[page]``` if page >= pages (also ```[FF]``` over BLE or on firmware < 1.4)
 
 | field    | description                                                                                       |
 |----------|---------------------------------------------------------------------------------------------------|
@@ -1482,7 +1486,7 @@ The display content is read page by page (one page = 8 pixel rows), so every ans
 | height   | pixel rows (64 or 80)                                                                             |
 | pages    | height / 8 (8 or 10)                                                                              |
 | LCDType  | 0 = Xiamen GDC12864L (ST7565R), 1 = Batron BTHQ128064 (ST7565R), 2 = Bocen BG16080 (ST75263S)     |
-| flags    | bit 0 = display rotated by 180° (the buffer holds the rotated picture), bit 1 = snapshot flag supported (protocol 1.1), other bits 0 |
+| flags    | bit 0 = display rotated by 180° (the buffer holds the rotated picture), bit 1 = snapshot flag supported (protocol 1.1), bit 2 = ```[FF]``` (whole buffer) works on **this** interface (protocol 1.4: set on USB/UART, not on BLE), other bits 0 |
 
 - page data: byte x = column x (0 = left), bit n = pixel row ```8 * page + n``` (bit 0 = top row of the page), 1 = pixel set (dark)
 - pixel (x, y) = ```(page[y / 8].data[x] >> (y % 8)) & 1```
@@ -1492,7 +1496,8 @@ The display content is read page by page (one page = 8 pixel rows), so every ans
 - not admin-only
 - only available on devices with a display buffer (m2h ```UseLCD:1``` and ```Lcd_DoubleBuffer:1```, all current devices with RCP); otherwise no answer (unknown command)
 - a request with more than 2 bytes payload is not answered
-- reference decoder / screenshot tool (ASCII + PNG): ```claude/25/rcplcd.py``` in the firmware repo
+- whole buffer ```[FF]``` (protocol 1.4): one IND with the info block and all pages, page after page (data byte ```page * width + x```). Payload = 6 + pages * width: 1606 bytes (Bocen 160 x 80), 1030 bytes (128 x 64), i.e. **longer than 251 bytes**. The device sends it directly from the display buffer (not through its 256-byte TX buffer, checksum calculated while sending), in one go between two drawing steps: the picture is consistent without the snapshot flag. Not on BLE (the frame does not fit the BLE buffer): there the answer is ERR ```[FF]```, as on firmware < 1.4 → fall back to the page readout. ```[FF, flags]``` is the same (flags ignored). Time: USB a few ms, UART 115200 baud ≈ 140 ms (Bocen)
+- reference decoder / screenshot tool (ASCII + PNG): ```claude/25/rcplcd.py``` in the firmware repo (```full```, ```speed```)
 
 ### 2.26.1 example info @ SG2 (Bocen 160 x 80)
 ```
@@ -1558,6 +1563,33 @@ xx:xx:xx.xxx -> 01 12 02 00 01 01 11
 ...
 xx:xx:xx.xxx -> 01 12 02 00 09 01 19
                 [RCP_START + GET_LCDBUFFER_REQ + payloadsize + page (9) + flags (01 = snapshot) + CS]
+```
+
+### 2.26.5 example whole buffer in one frame @ SG2 (protocol 1.4)
+⚠️ computed example (not captured yet), empty screen
+```
+xx:xx:xx.xxx -> 01 12 01 00 FF ED
+                [RCP_START + GET_LCDBUFFER_REQ + payloadsize + FF (whole buffer) + CS]
+
+xx:xx:xx.xxx <- 01 52 00 00 53
+                [RCP_START + GET_LCDBUFFER_CNF + payloadsize + CS]
+
+xx:xx:xx.xxx <- 01 92 46 06 FF A0 50 0A 02 06 00 00 ... 00 D2
+                [RCP_START + GET_LCDBUFFER_IND + payloadsize (0x0646 = 1606) + FF + width + height + pages + LCDType
+                 + flags + 1600 data bytes (page 0 .. 9, 160 bytes each) + CS]
+```
+
+| bytes (hex)  | content   | value                                            |
+|--------------|-----------|--------------------------------------------------|
+| ```46 06```  | length    | = 1606 = 6 + 10 * 160                            |
+| ```06```     | flags     | = snapshot supported + whole buffer (USB/UART)   |
+
+### 2.26.6 example whole buffer over BLE (not available)
+```
+xx:xx:xx.xxx -> 01 12 01 00 FF ED
+xx:xx:xx.xxx <- 01 52 00 00 53
+xx:xx:xx.xxx <- 01 D2 01 00 FF 2D
+                [RCP_START + GET_LCDBUFFER_ERR + payloadsize + FF + CS]  -> read page by page
 ```
 
 ## 2.27 GET_KEYS ```13``` (hex) : get the keys, their roles and state
@@ -1699,16 +1731,17 @@ xx:xx:xx.xxx <- 01 F3 02 00 01 0F FE
 Protocol 1.3, all user levels. The device has two logs in the external EEPROM: the **manual log** (log 0, stored with the Save key) and the **auto log** (log 1, stored by the timer while the auto log is on). A log holds series: a header (name, batch, user, calibration curve, sensor, start, end, averages) followed by its samples.
 
 **request** : no payload  
-**IND** : ```[format, flags, start u32, end u32, free u32, used man u32, used auto u32, samples man u16, samples auto u16]``` (26 bytes, all LE)
+**IND** : ```[format, flags, start u32, end u32, free u32, used man u32, used auto u32, samples man u16, samples auto u16, erase left u32]``` (all LE; 26 bytes up to protocol 1.3, 30 bytes since 1.4)
 
 | field        | description                                                                                       |
 |--------------|---------------------------------------------------------------------------------------------------|
 | format       | ```01``` = text format of [GET_LOGREC](#230-get_logrec-15-hex--read-the-log-records) (tags below) |
-| flags        | bit 0: external EEPROM usable (logging possible); bit 1: auto log running; bit 2: busy (log view / edit / output open on the device: [SET_LOGDEL](#231-set_logdel-34-hex--delete-a-series-or-a-record) and [SET_LOGCLEAR](#232-set_logclear-35-hex--clear-a-log) are refused) |
+| flags        | bit 0: external EEPROM usable (logging possible); bit 1: auto log running; bit 2: busy (log view / edit / output open on the device: [SET_LOGDEL](#231-set_logdel-34-hex--delete-a-series-or-a-record) and [SET_LOGCLEAR](#232-set_logclear-35-hex--clear-a-log) are refused); bit 3 (1.4): [SET_LOGERASE](#233-set_logerase-36-hex--erase-the-log-area-fill-with-ff) running |
 | start, end   | address range of the log area in the external EEPROM                                              |
 | free         | free bytes between the two logs                                                                   |
 | used         | bytes used by the log, deleted records included                                                   |
 | samples      | number of samples of the running series (```0``` = no series running)                             |
+| erase left   | protocol 1.4: bytes [SET_LOGERASE](#233-set_logerase-36-hex--erase-the-log-area-fill-with-ff) still has to erase (```0``` = no erase running); progress = 1 - left / left at the first poll |
 
 ### 2.29.1 example @ SG2 (manual log: 1 series with 2 samples, auto log: 1 series with 3 samples)
 ⚠️ computed example (not captured yet)
@@ -1889,6 +1922,54 @@ xx:xx:xx.xxx <- 01 75 00 00 74
 
 xx:xx:xx.xxx <- 01 B5 01 00 03 B6
                 [RCP_START + SET_LOGCLEAR_IND + payloadsize + mask + CS]
+```
+
+- the old records stay in the EEPROM (only the log pointers are reset); to remove them use [SET_LOGERASE](#233-set_logerase-36-hex--erase-the-log-area-fill-with-ff)
+- protocol 1.4: ERR ```[mask, 04]``` while an erase is running
+
+<br>
+
+## 2.33 SET_LOGERASE ```36``` (hex) : erase the log area (fill with FF)
+
+Protocol 1.4, all user levels. Clears the selected logs like [SET_LOGCLEAR](#232-set_logclear-35-hex--clear-a-log) and then overwrites the free log area with ```FF```, so no old record is left in the external EEPROM.
+
+**request** : ```[mask]``` bit 0 = manual log, bit 1 = auto log (```03``` = both)  
+**CNF** : at once, the erase runs in the background  
+**IND** : ```[mask, pages u16]``` when the erase has finished (pages = EEPROM pages of 256 bytes written)  
+**ERR** : ```[mask, code]```: at once ```01``` mask 0 or > 3, ```03``` external EEPROM not usable, ```04``` busy (log view open on the device or an erase already running); at the end ```05``` a page write failed (erase stopped)
+
+| mask | erased area                                                                 |
+|------|-----------------------------------------------------------------------------|
+| 01   | start of the log area up to the auto log (manual log + free space)          |
+| 02   | end of the manual log up to the end of the log area (free space + auto log) |
+| 03   | the whole log area                                                          |
+
+- the device keeps working while erasing (one EEPROM page per main loop, ≈ 29 ms); a measurement stored meanwhile is kept
+- duration: whole area of the SG2 (≈ 973 pages) ≈ 30 s (estimate) - wait for the IND with a timeout ≥ 60 s
+- progress: poll [GET_LOGINFO](#229-get_loginfo-14-hex--get-the-state-of-the-logs) (flags bit 3, erase left); its CNF/IND can come before the IND of the erase - tell the frames apart by the command byte
+- the IND goes to the interface that sent the request; the device does not power down while erasing
+
+### 2.33.1 example erase both logs @ SG2
+⚠️ computed example (not captured yet)
+```
+xx:xx:xx.xxx -> 01 36 01 00 03 35
+                [RCP_START + SET_LOGERASE_REQ + payloadsize + mask (3 = manual + auto) + CS]
+
+xx:xx:xx.xxx <- 01 76 00 00 77
+                [RCP_START + SET_LOGERASE_CNF + payloadsize + CS]
+
+                ... about 30 s (GET_LOGINFO meanwhile: flags bit 3 set, erase left counts down) ...
+
+xx:xx:xx.xxx <- 01 B6 03 00 03 CD 03 79
+                [RCP_START + SET_LOGERASE_IND + payloadsize + mask + pages (0x03CD = 973) + CS]
+```
+
+### 2.33.2 example erase already running
+```
+xx:xx:xx.xxx -> 01 36 01 00 03 35
+xx:xx:xx.xxx <- 01 76 00 00 77
+xx:xx:xx.xxx <- 01 F6 02 00 03 04 F2
+                [RCP_START + SET_LOGERASE_ERR + payloadsize + mask + code (04 = busy) + CS]
 ```
 
 <br>
@@ -2100,6 +2181,8 @@ xx:xx:xx.xxx : no response from hmc !
             - [2.26.2 example page 0 @ SG2 empty page](#2262-example-page-0--sg2-empty-page)
             - [2.26.3 example page out of range](#2263-example-page-out-of-range)
             - [2.26.4 example snapshot readout @ SG2 protocol 1.1](#2264-example-snapshot-readout--sg2-protocol-11)
+            - [2.26.5 example whole buffer in one frame @ SG2 protocol 1.4](#2265-example-whole-buffer-in-one-frame--sg2-protocol-14)
+            - [2.26.6 example whole buffer over BLE not available](#2266-example-whole-buffer-over-ble-not-available)
         - [2.27 GET_KEYS 13 hex : get the keys, their roles and state](#227-get_keys-13-hex--get-the-keys-their-roles-and-state)
             - [2.27.1 example @ SG2 4 keys, Enter is also On/Off](#2271-example--sg2-4-keys-enter-is-also-onoff)
         - [2.28 SET_KEYS 33 hex : press, hold or release keys remotely](#228-set_keys-33-hex--press-hold-or-release-keys-remotely)
@@ -2117,6 +2200,9 @@ xx:xx:xx.xxx : no response from hmc !
             - [2.31.2 example log view open on the device](#2312-example-log-view-open-on-the-device)
         - [2.32 SET_LOGCLEAR 35 hex : clear a log](#232-set_logclear-35-hex--clear-a-log)
             - [2.32.1 example clear both logs](#2321-example-clear-both-logs)
+        - [2.33 SET_LOGERASE 36 hex : erase the log area fill with FF](#233-set_logerase-36-hex--erase-the-log-area-fill-with-ff)
+            - [2.33.1 example erase both logs @ SG2](#2331-example-erase-both-logs--sg2)
+            - [2.33.2 example erase already running](#2332-example-erase-already-running)
     - [3 CLI Protocol (means Command Line Interface)](#3-cli-protocol-means-command-line-interface)
         - [2.1 CLI checksum calculation](#31-cli-checksum-calculation)
         - [3.2 CLI Ping short '&' without Serialnumber](#32-cli-ping-short--without-serialnumber)
